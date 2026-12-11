@@ -1,0 +1,42 @@
+# Mọi tham số nằm ở đây. Không viết cứng tham số trong code.
+seed: 42
+
+preprocess:
+  min_words: 150              # bỏ bài có (tiêu đề + sapo + nội dung) dưới 150 chữ
+  near_duplicate_cosine: 0.9  # hai bài có độ tương đồng cosine TF-IDF > 0.9 coi là trùng, giữ bài đăng trước
+  boilerplate_min_docs: 5     # đoạn văn lặp nguyên văn ở >= 5 bài khác nhau coi là rác (chữ ký, quảng cáo, widget)
+  n_jobs: 4                   # số tiến trình khi tách từ
+
+features:
+  tfidf: {ngram_range: [1, 2], min_df: 5, max_df: 0.5}
+  doc2vec: {vector_size: 200, epochs: 20, dm: 0}
+  sbert: {model_name: "bkai-foundation-models/vietnamese-bi-encoder", chunk_words: 150}
+
+models:
+  k_sweep: [5, 8, 10, 12, 15, 20]   # các giá trị k thử ở bước quét
+  k_best: auto            # "auto" = lấy k do src/select_k.py chọn trên dữ liệu hiện tại; ghi số để cố định k
+  agglomerative: {linkage: average}
+  hdbscan: {min_cluster_size: 20, min_cluster_size_sweep: [10, 20, 50, 100]}
+  umap: {n_components: 10, n_neighbors: 15}
+  bertopic: {min_topic_size: 20}
+
+soft_labels:
+  tau: 0.2
+  max_labels: 3
+  kmeans_temperature: 0.05
+
+labeling:
+  final_model: nmf          # mô hình dùng để đặt tên, nhãn mờ, phân tích và app (C_v cao nhất ở bảng so sánh)
+  top_n_words: 10
+  n_representative_docs: 3  # số bài tiêu biểu (điểm thành viên cao nhất) gửi Gemini và ghi trong topics_detail.md
+  n_docs_for_entities: 100  # số bài điểm cao nhất mỗi chủ đề dùng để đếm danh từ riêng
+  gemini_model: "gemini-3.5-flash"   # đổi nếu Google đổi tên model
+  gemini_sleep_seconds: 6   # nghỉ giữa hai lượt gọi Gemini (bản miễn phí giới hạn số lượt/phút)
+
+timeline:                   # phần 2: nội dung theo quý (python -m src.timeline)
+  period: quarter           # quarter = quý (2023Q1 ...), half = nửa năm
+  n_top_topics: 3           # số chủ đề lớn nhất mỗi quý
+  n_docs_per_topic: 2       # số bài tiêu biểu mỗi chủ đề trong quý (gửi Gemini và ghi trong timeline.md)
+
+evaluation:
+  min_category_docs: 30     # nhóm chuyên mục ít bài hơn thì bỏ khi tính NMI/ARI (configs/category_mapping.csv)

@@ -1,0 +1,23 @@
+# Python 3.10 hoặc 3.11
+pandas
+numpy
+pyyaml
+python-dotenv
+tqdm
+requests
+beautifulsoup4
+lxml
+underthesea==9.5.0
+scikit-learn
+gensim
+sentence-transformers
+umap-learn
+hdbscan
+bertopic
+wordcloud
+matplotlib
+seaborn
+scipy
+google-genai
+streamlit>=1.50
+pytest

@@ -1,0 +1,5 @@
+﻿buoc,so_bai_con_lai
+Dữ liệu thô,15508
+Bỏ bài dưới 150 chữ,15444
+Bỏ trùng tiêu đề,14825
+Bỏ gần trùng (cosine > 0.9),14761
