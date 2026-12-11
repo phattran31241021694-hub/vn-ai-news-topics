@@ -28,7 +28,9 @@ FILES = {"tfidf": DATA / "X_tfidf.npz", "doc2vec": DATA / "X_doc2vec.npy", "sber
 
 
 def load_articles() -> pd.DataFrame:
-    return pd.read_csv(CLEAN_CSV, encoding="utf-8-sig", keep_default_na=False)
+    # Trên GitHub chỉ có bản nén articles_clean.csv.gz (bản gốc > 100 MB): dùng bản nén nếu chưa có file .csv
+    path = CLEAN_CSV if CLEAN_CSV.exists() else CLEAN_CSV.with_name(CLEAN_CSV.name + ".gz")
+    return pd.read_csv(path, encoding="utf-8-sig", keep_default_na=False)
 
 
 def build_tfidf(texts: list[str], cfg: dict):

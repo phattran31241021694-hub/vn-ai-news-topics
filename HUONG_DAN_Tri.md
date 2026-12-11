@@ -43,7 +43,7 @@ streamlit run app/streamlit_app.py
 Khi mọi phần đã xong, `python run_pipeline.py` chạy cả đồ án từ đầu (pipeline dừng ở bước SBERT, chờ chép
 `X_sbert.npy` rồi bấm Enter).
 
-Không up `X_sbert.npy`, `X_tfidf.npz`, `articles_clean.csv` hay `.env` lên GitHub.
+Không up `X_sbert.npy`, `articles_clean.csv` (bản không nén) hay `.env` lên GitHub.
 
 ## App
 

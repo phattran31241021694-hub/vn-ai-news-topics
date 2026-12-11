@@ -47,7 +47,8 @@ Lấy bản mới nhất về máy: bấm **Code → Download ZIP**.
 
 Lưu ý:
 - GitHub web chỉ cho up file **dưới 25 MB**. Vì vậy dữ liệu gốc được up ở dạng nén `.csv.gz` (code đọc thẳng được).
-  **Không up `data/articles_clean.csv`** (~97 MB): mỗi người tự chạy bước 1 để tạo ra, kết quả giống hệt nhau.
+  Repo đã có sẵn `data/articles_clean.csv.gz` (bản nén của dữ liệu đã xử lý, code tự đọc), `data/X_tfidf.npz`,
+  `data/X_doc2vec.npy` và `results/models/doc2vec.model`, nên tải về là dùng được ngay, không cần chạy lại bước 1–3.
 - **Không bao giờ** up file `.env` (chứa API key Gemini).
 - Notebook: trước khi up chọn **Kernel → Restart & Clear Output** cho file nhẹ.
 

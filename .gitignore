@@ -5,7 +5,9 @@ venv/
 .env
 data/articles_clean.csv
 data/X_*
-# X_tfidf.npz (~35 MB) quá giới hạn 25 MB của GitHub web: mỗi người tự tạo bằng run_pipeline.py
+!data/X_tfidf.npz
+!data/X_doc2vec.npy
 results/models/*
 !results/models/tfidf_vectorizer.joblib
 !results/models/nmf.joblib
+!results/models/doc2vec.model
