@@ -62,7 +62,38 @@ def build_sbert(texts: list[str], cfg: dict) -> np.ndarray:
     Trả về:  ma trận numpy N x d, CÙNG THỨ TỰ với texts, mỗi hàng chuẩn hóa L2.
              main() bên dưới lưu kết quả thành data/X_sbert.npy; pipeline kiểm tra số dòng phải bằng số bài.
     """
-    raise NotImplementedError("Trí chưa viết build_sbert (src/features.py)")
+    from sentence_transformers import SentenceTransformer
+
+    c = cfg.get("features", {}).get("sbert") or {}
+    name = c.get("model_name") or c.get("model") or "bkai-foundation-models/vietnamese-bi-encoder"
+    model = SentenceTransformer(name, device=c.get("device"))   # device None: tự chọn GPU nếu có
+    model.max_seq_length = c.get("max_seq_length", 256)
+
+    chunks, owner, weight = [], [], []
+    for i, text in enumerate(texts):
+        for piece in split_chunks(text, c.get("chunk_words", 150), c.get("max_chunks", 8)):
+            weight.append(max(len(piece.split()), 1))
+            if c.get("word_segment", True):           # mô hình dựa trên PhoBERT cần tách từ trước
+                from underthesea import word_tokenize
+                piece = word_tokenize(piece, format="text")
+            chunks.append(piece)
+            owner.append(i)
+    print(f"SBERT {name}: {len(texts)} bài, {len(chunks)} đoạn")
+    E = model.encode(chunks, batch_size=c.get("batch_size", 64), show_progress_bar=True,
+                     convert_to_numpy=True, normalize_embeddings=True)
+
+    # vector của bài = trung bình các đoạn, trọng số theo số chữ của đoạn, rồi chuẩn hóa L2
+    out = np.zeros((len(texts), E.shape[1]), dtype=np.float32)
+    np.add.at(out, np.asarray(owner), E * np.asarray(weight, dtype=np.float32)[:, None])
+    return normalize(out)
+
+
+def split_chunks(text: str, chunk_words: int, max_chunks: int) -> list[str]:
+    """Cắt bài thành các đoạn liên tiếp chunk_words chữ (tối đa max_chunks đoạn, tính từ đầu bài).
+    SBERT chỉ đọc max_seq_length token đầu của mỗi đầu vào, đưa cả bài vào thì phần lớn nội dung bị cắt mất."""
+    words = str(text).split()
+    pieces = [" ".join(words[i:i + chunk_words]) for i in range(0, len(words), chunk_words)]
+    return pieces[:max_chunks] or [""]
 
 
 def load_representation(name: str):

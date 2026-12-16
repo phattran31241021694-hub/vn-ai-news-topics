@@ -5,6 +5,8 @@ Quy ước: mọi hàm nhận X (N x d, đã chuẩn hóa L2) và trả về m�
 TF-IDF có ~100 nghìn chiều nên Agglomerative và HDBSCAN nhận bản rút gọn dense(X) (LSA 200 chiều,
 chuẩn hóa lại L2) để chạy được; K-means chạy thẳng trên ma trận thưa.
 """
+import hashlib
+
 import numpy as np
 from scipy import sparse
 from scipy.cluster.hierarchy import fcluster, linkage
@@ -45,7 +47,39 @@ def run_hdbscan(X_dense: np.ndarray, min_cluster_size: int, umap_cfg: dict, seed
              clusterer: đối tượng hdbscan.HDBSCAN đã fit với prediction_data=True
                         (bước so sánh gọi hdbscan.all_points_membership_vectors(clusterer) để lấy nhãn mờ)
     """
-    raise NotImplementedError("Trí chưa viết run_hdbscan (src/clustering.py)")
+    import hdbscan
+    from src.config import load_config
+
+    h = load_config().get("models", {}).get("hdbscan") or {}
+    Z = reduce_umap(X_dense, umap_cfg, seed)
+
+    def fit(method: str):
+        clusterer = hdbscan.HDBSCAN(min_cluster_size=int(min_cluster_size), min_samples=h.get("min_samples", 10),
+                                    metric="euclidean", cluster_selection_method=method, prediction_data=True)
+        return clusterer.fit_predict(Z), clusterer
+
+    method = h.get("cluster_selection_method", "eom")
+    labels, clusterer = fit(method)
+    if labels.max() < 1 and method == "eom":   # dưới 2 cụm thì không chấm được: thử lại với "leaf"
+        print("   [HDBSCAN] eom cho dưới 2 cụm, chuyển sang leaf")
+        labels, clusterer = fit("leaf")
+    return labels, clusterer
+
+
+_UMAP_CACHE: dict = {}
+
+
+def reduce_umap(X: np.ndarray, umap_cfg: dict, seed: int) -> np.ndarray:
+    """UMAP theo khoảng cách cosine. Nhớ kết quả để khi thử nhiều min_cluster_size chỉ giảm chiều một lần."""
+    from umap import UMAP
+
+    params = dict(n_neighbors=umap_cfg.get("n_neighbors", 15), n_components=umap_cfg.get("n_components", 5),
+                  min_dist=umap_cfg.get("min_dist", 0.0), metric=umap_cfg.get("metric", "cosine"))
+    X = np.ascontiguousarray(X)
+    key = (hashlib.sha1(X.tobytes()).hexdigest(), X.shape, tuple(params.items()), seed)
+    if key not in _UMAP_CACHE:
+        _UMAP_CACHE[key] = UMAP(random_state=seed, **params).fit_transform(X)
+    return _UMAP_CACHE[key]
 
 
 def membership_from_centroids(X, labels, temperature: float) -> np.ndarray:

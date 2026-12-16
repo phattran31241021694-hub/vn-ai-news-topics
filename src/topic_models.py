@@ -7,6 +7,8 @@ Quy ước: mọi hàm trả về (top_words, doc_topic)
 Ngoại lệ: NMF trả thêm model (app dùng để dự đoán bài mới); BERTopic trả (top_words, labels, probs).
 Nhãn cứng của một bài = argmax(doc_topic).
 """
+from collections import Counter
+
 import numpy as np
 from sklearn.decomposition import NMF
 from sklearn.preprocessing import normalize
@@ -73,4 +75,47 @@ def run_bertopic(texts: list[str], embeddings: np.ndarray, cfg: dict, seed: int)
              labels:    mảng N số nguyên, -1 = nhiễu
              probs:     ma trận N x K điểm thành viên (cho nhãn mờ)
     """
-    raise NotImplementedError("Trí chưa viết run_bertopic (src/topic_models.py)")
+    from bertopic import BERTopic
+    from bertopic.vectorizers import ClassTfidfTransformer
+    from hdbscan import HDBSCAN
+    from sklearn.feature_extraction.text import CountVectorizer
+    from umap import UMAP
+
+    m = cfg.get("models", {})
+    b, h, u = m.get("bertopic") or {}, m.get("hdbscan") or {}, m.get("umap") or {}
+    umap_model = UMAP(n_neighbors=u.get("n_neighbors", 15), n_components=u.get("n_components", 5),
+                      min_dist=u.get("min_dist", 0.0), metric=u.get("metric", "cosine"), random_state=seed)
+    hdbscan_model = HDBSCAN(min_cluster_size=int(b.get("min_topic_size", h.get("min_cluster_size", 20))),
+                            min_samples=b.get("min_samples", h.get("min_samples", 10)), metric="euclidean",
+                            cluster_selection_method=b.get("cluster_selection_method",
+                                                           h.get("cluster_selection_method", "eom")),
+                            prediction_data=True)
+    # text_clean đã tách từ và bỏ stopword: chỉ tách theo khoảng trắng, chỉ lấy từ đơn (unigram).
+    # Từ vựng lọc theo số BÀI chứa từ (>= 5 bài, <= 50% số bài), giống LDA/HDP (bow_corpus) và TF-IDF/NMF, để so công bằng.
+    # Không dùng min_df/max_df của CountVectorizer: BERTopic áp chúng lên văn bản gộp theo chủ đề, không phải theo bài.
+    # Tập nhỏ (test, < 100 bài) không lọc, giống CTfidf trong src/evaluate.py.
+    vocabulary = None
+    if len(texts) >= 100:
+        doc_freq = Counter(w for t in texts for w in set(t.split()))
+        vocabulary = sorted(w for w, c in doc_freq.items() if 5 <= c <= 0.5 * len(texts))
+    vectorizer = CountVectorizer(token_pattern=r"\S+", lowercase=False, ngram_range=(1, 1), vocabulary=vocabulary)
+    # language="vietnamese" là BẮT BUỘC: mặc định "english" làm BERTopic xóa mọi ký tự ngoài A-Za-z0-9
+    # (mất dấu tiếng Việt và dấu "_" của từ ghép), từ khóa không còn khớp từ điển khi chấm C_v/NPMI.
+    model = BERTopic(language="vietnamese", umap_model=umap_model, hdbscan_model=hdbscan_model,
+                     vectorizer_model=vectorizer, ctfidf_model=ClassTfidfTransformer(reduce_frequent_words=True),
+                     nr_topics=b.get("nr_topics"), top_n_words=TOP_N,
+                     calculate_probabilities=True, verbose=False)
+    labels, probs = model.fit_transform(texts, embeddings=np.asarray(embeddings))
+    labels = np.asarray(labels, dtype=int)
+
+    topic_ids = sorted(t for t in model.get_topics() if t != -1)
+    top_words = [[w for w, _ in model.get_topic(t) if w] for t in topic_ids]
+    if vocabulary is not None:   # từ khóa phải nằm trong từ vựng đã lọc; nếu không thì C_v/NPMI sẽ sai âm thầm
+        allowed = set(vocabulary)
+        bad = {w for ws in top_words for w in ws if w not in allowed}
+        if bad:
+            raise ValueError(f"BERTopic trả từ khóa ngoài từ vựng (bị đổi dạng, mất dấu?): {sorted(bad)[:5]}")
+    probs = np.asarray(probs, dtype=float).reshape(len(texts), -1)
+    if probs.shape[1] != len(topic_ids):
+        raise ValueError(f"BERTopic: ma trận điểm có {probs.shape[1]} cột nhưng có {len(topic_ids)} chủ đề")
+    return top_words, labels, normalize(probs + 1e-12, norm="l1")
