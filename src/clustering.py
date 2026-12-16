@@ -38,7 +38,8 @@ def cut_tree(Z, k: int) -> np.ndarray:
     return fcluster(Z, t=k, criterion="maxclust") - 1
 
 
-def run_hdbscan(X_dense: np.ndarray, min_cluster_size: int, umap_cfg: dict, seed: int):
+def run_hdbscan(X_dense: np.ndarray, min_cluster_size: int, umap_cfg: dict, seed: int,
+                 hdbscan_cfg: dict | None = None):
     """PHẦN CỦA TRÍ (xem HUONG_DAN_Tri.md). Giảm chiều bằng UMAP rồi phân cụm bằng HDBSCAN.
 
     Đầu vào: X_dense (N x d, đã chuẩn hóa L2), min_cluster_size, umap_cfg = config models.umap, seed.
@@ -48,9 +49,16 @@ def run_hdbscan(X_dense: np.ndarray, min_cluster_size: int, umap_cfg: dict, seed
                         (bước so sánh gọi hdbscan.all_points_membership_vectors(clusterer) để lấy nhãn mờ)
     """
     import hdbscan
-    from src.config import load_config
 
-    h = load_config().get("models", {}).get("hdbscan") or {}
+    X_dense = np.asarray(X_dense)
+    if X_dense.ndim != 2 or X_dense.shape[0] < 2 or X_dense.shape[1] < 1:
+        raise ValueError("HDBSCAN cần ma trận X_dense hai chiều, có ít nhất 2 bài và 1 đặc trưng")
+    if not np.isfinite(X_dense).all():
+        raise ValueError("X_dense chứa NaN hoặc Inf")
+    if int(min_cluster_size) < 2 or int(min_cluster_size) > X_dense.shape[0]:
+        raise ValueError("min_cluster_size phải nằm trong [2, số bài]")
+    from src.config import load_config
+    h = hdbscan_cfg or load_config().get('models', {}).get('hdbscan') or {}
     Z = reduce_umap(X_dense, umap_cfg, seed)
 
     def fit(method: str):
@@ -73,8 +81,15 @@ def reduce_umap(X: np.ndarray, umap_cfg: dict, seed: int) -> np.ndarray:
     """UMAP theo khoảng cách cosine. Nhớ kết quả để khi thử nhiều min_cluster_size chỉ giảm chiều một lần."""
     from umap import UMAP
 
-    params = dict(n_neighbors=umap_cfg.get("n_neighbors", 15), n_components=umap_cfg.get("n_components", 5),
-                  min_dist=umap_cfg.get("min_dist", 0.0), metric=umap_cfg.get("metric", "cosine"))
+    if X.ndim != 2 or X.shape[0] < 3 or X.shape[1] < 1:
+        raise ValueError("UMAP cần ma trận hai chiều với ít nhất 3 bài")
+    n_neighbors = int(umap_cfg.get("n_neighbors", 15))
+    if n_neighbors < 2:
+        raise ValueError("UMAP n_neighbors phải >= 2")
+    params = dict(n_neighbors=min(n_neighbors, X.shape[0] - 1),
+                  n_components=int(umap_cfg.get("n_components", 5)),
+                  min_dist=float(umap_cfg.get("min_dist", 0.0)),
+                  metric=umap_cfg.get("metric", "cosine"))
     X = np.ascontiguousarray(X)
     key = (hashlib.sha1(X.tobytes()).hexdigest(), X.shape, tuple(params.items()), seed)
     if key not in _UMAP_CACHE:

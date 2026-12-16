@@ -10,15 +10,21 @@ preprocess:
 features:
   tfidf: {ngram_range: [1, 2], min_df: 5, max_df: 0.5}
   doc2vec: {vector_size: 200, epochs: 20, dm: 0}
-  sbert: {model_name: "bkai-foundation-models/vietnamese-bi-encoder", chunk_words: 150}
+  sbert:
+    model_name: "bkai-foundation-models/vietnamese-bi-encoder"
+    word_segment: true      # mô hình dựa trên PhoBERT: đầu vào phải tách từ trước
+    max_seq_length: 256
+    chunk_words: 150        # cắt bài thành đoạn 150 chữ, lấy trung bình vector các đoạn
+    max_chunks: 8
+    batch_size: 64
 
 models:
   k_sweep: [5, 8, 10, 12, 15, 20]   # các giá trị k thử ở bước quét
   k_best: auto            # "auto" = lấy k do src/select_k.py chọn trên dữ liệu hiện tại; ghi số để cố định k
   agglomerative: {linkage: average}
-  hdbscan: {min_cluster_size: 20, min_cluster_size_sweep: [10, 20, 50, 100]}
-  umap: {n_components: 10, n_neighbors: 15}
-  bertopic: {min_topic_size: 20}
+  hdbscan: {min_cluster_size: 20, min_cluster_size_sweep: [10, 20, 50, 100], min_samples: 10, cluster_selection_method: eom}
+  umap: {n_components: 10, n_neighbors: 15, min_dist: 0.0, metric: cosine}
+  bertopic: {min_topic_size: 20, nr_topics: null}   # nr_topics: một số hoặc "auto" nếu ra quá nhiều chủ đề
 
 soft_labels:
   tau: 0.2

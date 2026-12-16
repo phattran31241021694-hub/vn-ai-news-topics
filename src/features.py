@@ -55,37 +55,57 @@ def build_doc2vec(tokens: list[list[str]], cfg: dict) -> np.ndarray:
 
 
 def build_sbert(texts: list[str], cfg: dict) -> np.ndarray:
-    """PHẦN CỦA TRÍ (xem HUONG_DAN_Tri.md). Vector SBERT cho từng bài, chạy trên Colab có GPU.
+    """Vectorize từng bài bằng SBERT, gộp theo batch để hạn chế RAM/GPU.
 
-    Đầu vào: texts = cột text của data/articles_clean.csv (văn bản gốc, chưa tách từ), cfg = cả config
-             (tham số ở features.sbert trong configs/config.yaml).
-    Trả về:  ma trận numpy N x d, CÙNG THỨ TỰ với texts, mỗi hàng chuẩn hóa L2.
-             main() bên dưới lưu kết quả thành data/X_sbert.npy; pipeline kiểm tra số dòng phải bằng số bài.
+    Thứ tự đầu ra luôn khớp với texts; mỗi hàng được chuẩn hóa L2.
     """
     from sentence_transformers import SentenceTransformer
 
     c = cfg.get("features", {}).get("sbert") or {}
     name = c.get("model_name") or c.get("model") or "bkai-foundation-models/vietnamese-bi-encoder"
-    model = SentenceTransformer(name, device=c.get("device"))   # device None: tự chọn GPU nếu có
+    model = SentenceTransformer(name, device=c.get("device"))
     model.max_seq_length = c.get("max_seq_length", 256)
 
-    chunks, owner, weight = [], [], []
+    chunk_words = int(c.get("chunk_words", 150))
+    max_chunks = int(c.get("max_chunks", 8))
+    batch_size = int(c.get("batch_size", 64))
+    if chunk_words < 1 or max_chunks < 1 or batch_size < 1:
+        raise ValueError("features.sbert chunk_words, max_chunks và batch_size phải lớn hơn 0")
+
+    chunks: list[str] = []
+    owners: list[int] = []
+    weights: list[float] = []
     for i, text in enumerate(texts):
-        for piece in split_chunks(text, c.get("chunk_words", 150), c.get("max_chunks", 8)):
-            weight.append(max(len(piece.split()), 1))
-            if c.get("word_segment", True):           # mô hình dựa trên PhoBERT cần tách từ trước
+        for piece in split_chunks(text, chunk_words, max_chunks):
+            # Giữ trọng số theo độ dài đoạn gốc, trước khi word segmentation gộp cụm bằng dấu "_".
+            weights.append(max(len(piece.split()), 1))
+            if c.get("word_segment", True):
                 from underthesea import word_tokenize
                 piece = word_tokenize(piece, format="text")
             chunks.append(piece)
-            owner.append(i)
-    print(f"SBERT {name}: {len(texts)} bài, {len(chunks)} đoạn")
-    E = model.encode(chunks, batch_size=c.get("batch_size", 64), show_progress_bar=True,
-                     convert_to_numpy=True, normalize_embeddings=True)
+            owners.append(i)
 
-    # vector của bài = trung bình các đoạn, trọng số theo số chữ của đoạn, rồi chuẩn hóa L2
-    out = np.zeros((len(texts), E.shape[1]), dtype=np.float32)
-    np.add.at(out, np.asarray(owner), E * np.asarray(weight, dtype=np.float32)[:, None])
-    return normalize(out)
+    print(f"SBERT {name}: {len(texts)} bài, {len(chunks)} đoạn")
+    out = None
+    owner_array = np.asarray(owners, dtype=np.int64)
+    weight_array = np.asarray(weights, dtype=np.float32)
+    # Encode theo lô và cộng dồn ngay, không giữ ma trận embedding của toàn bộ đoạn trong RAM.
+    for begin in range(0, len(chunks), batch_size):
+        stop = min(begin + batch_size, len(chunks))
+        E = model.encode(chunks[begin:stop], batch_size=batch_size, show_progress_bar=(begin == 0),
+                         convert_to_numpy=True, normalize_embeddings=True)
+        E = np.asarray(E, dtype=np.float32)
+        if E.ndim != 2 or not np.isfinite(E).all():
+            raise ValueError("SBERT trả embedding sai định dạng hoặc chứa NaN/Inf")
+        if out is None:
+            out = np.zeros((len(texts), E.shape[1]), dtype=np.float32)
+        elif E.shape[1] != out.shape[1]:
+            raise ValueError("SBERT trả embedding có số chiều không đồng nhất")
+        np.add.at(out, owner_array[begin:stop], E * weight_array[begin:stop, None])
+
+    if out is None:
+        raise ValueError("Không có văn bản để tạo embedding SBERT")
+    return normalize(out, norm="l2").astype(np.float32, copy=False)
 
 
 def split_chunks(text: str, chunk_words: int, max_chunks: int) -> list[str]:
