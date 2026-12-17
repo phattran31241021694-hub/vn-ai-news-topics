@@ -364,9 +364,11 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
     lbl_cfg = cfg.get("labeling") or {}
     soft_cfg = cfg.get("soft_labels") or {}
     final_model = str(lbl_cfg.get("final_model", "nmf"))
-    n_top_words = int(lbl_cfg.get("top_words", lbl_cfg.get("n_top_words", 15)))
-    n_sample_docs = int(lbl_cfg.get("sample_docs", lbl_cfg.get("n_sample_docs", 8)))
+    n_top_words = int(lbl_cfg.get("top_n_words", lbl_cfg.get("top_words", 10)))
+    n_rep_docs = int(lbl_cfg.get("n_representative_docs", lbl_cfg.get("sample_docs", 3)))
+    n_ent_docs = int(lbl_cfg.get("n_docs_for_entities", 100))
     gemini_model = str(lbl_cfg.get("gemini_model") or lbl_cfg.get("model") or "gemini-2.5-flash")
+    sleep_sec = float(lbl_cfg.get("gemini_sleep_seconds", 6))
 
     tau = float(soft_cfg.get("tau", 0.2))
     max_labels = int(soft_cfg.get("max_labels", 3))
@@ -381,7 +383,6 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
     if M.shape[0] != len(df):
         raise ValueError(f"Số dòng {doc_topic_path} ({M.shape[0]}) không khớp articles_clean.csv ({len(df)}).")
 
-    # Đảm bảo mỗi hàng có tổng bằng 1
     row_sums = M.sum(axis=1, keepdims=True)
     M = np.where(row_sums > 0, M / np.maximum(row_sums, 1e-12), 1.0 / M.shape[1])
 
@@ -389,7 +390,6 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
     primary_topics = M.argmax(axis=1).astype(int)
     primary_scores = M[np.arange(n_docs), primary_topics]
 
-    # Đọc top_words của mô hình (nếu có) và tính thêm c-TF-IDF để có trọng số vẽ word cloud
     top_words_json_path = MODELS / f"top_words_{final_model}.json"
     model_top_words: list[list[str]] = []
     if top_words_json_path.exists():
@@ -398,11 +398,9 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
     ctfidf = CTfidf(df["text_clean"].tolist())
     ctfidf_top = ctfidf.top_words(primary_topics, top_n=max(40, n_top_words))
 
-    # Gán nhãn mờ
     multi_labels = assign_multi_labels(M, tau=tau, max_labels=max_labels)
     soft_counts = Counter(t for labs in multi_labels for t in labs)
 
-    # Khởi tạo Gemini và cache (nếu chạy lại nhiều lần không tốn quota)
     client = _init_gemini_client(use_gemini=use_gemini)
     cache_path = TABLES / "gemini_topics_cache.json"
     cache: dict[str, dict] = {}
@@ -419,10 +417,8 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
     print(f"Đặt tên và mô tả {n_topics} chủ đề (mô hình: {final_model}, Gemini: {'bật' if client else 'tắt'})...")
     for t in range(n_topics):
         mask = primary_topics == t
-        df_t = df.loc[mask]
         n_t = int(mask.sum())
 
-        # Từ khóa kết hợp từ mô hình và c-TF-IDF
         ctf_pairs = ctfidf_top.get(t, [])
         raw_words = [w for w, _ in ctf_pairs[:n_top_words]]
         if len(raw_words) < n_top_words and t < len(model_top_words):
@@ -433,19 +429,25 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
         elif not raw_words and t < len(model_top_words):
             raw_words = list(model_top_words[t][:n_top_words])
 
-        # Trọng số cho word cloud
         if ctf_pairs:
             freqs = {_pretty_word(w): float(score) for w, score in ctf_pairs if score > 0}
         else:
             freqs = {_pretty_word(w): float(len(raw_words) - i) for i, w in enumerate(raw_words)}
         topic_word_freqs[t] = freqs
 
-        # Bài báo tiêu biểu (theo điểm thành viên cao nhất)
-        rep_idx = np.argsort(-M[:, t], kind="stable")[:n_sample_docs]
+        # Bài tiêu biểu gửi Gemini và ghi topics_detail.md
+        rep_idx = np.argsort(-M[:, t], kind="stable")[:n_rep_docs]
         rep_df = df.iloc[rep_idx]
-        entities = extract_entities(df_t if len(df_t) > 0 else rep_df, top_n=8)
 
-        # Đặt tên chủ đề
+        # Lấy tối đa n_docs_for_entities bài có điểm cao nhất thuộc chủ đề để trích xuất thực thể
+        if n_t > 0:
+            topic_indices = np.flatnonzero(mask)
+            ent_order = topic_indices[np.argsort(-M[topic_indices, t], kind="stable")[:n_ent_docs]]
+            ent_df = df.iloc[ent_order]
+        else:
+            ent_df = rep_df
+        entities = extract_entities(ent_df, top_n=8)
+
         cache_key = str(t)
         if client is not None:
             if cache_key in cache and cache[cache_key].get("name"):
@@ -458,7 +460,8 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
                 )
                 cache[cache_key] = info
                 cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
-                time.sleep(0.4)
+                if t < n_topics - 1 and sleep_sec > 0:
+                    time.sleep(sleep_sec)
         else:
             info = _fallback_label(t, raw_words)
 
@@ -476,11 +479,9 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
         })
         print(f"  T{t:02d} ({n_t:4d} bài): {info['name']}")
 
-    # 1. Lưu results/tables/topics.csv
     topics_df = pd.DataFrame(topic_rows)
     topics_df.to_csv(TABLES / "topics.csv", index=False, encoding="utf-8-sig")
 
-    # 2. Lưu results/tables/doc_topics.csv (giữ đúng thứ tự articles_clean.csv)
     doc_topics_df = pd.DataFrame({
         "url": df["url"] if "url" in df.columns else "",
         "title": df["title"] if "title" in df.columns else "",
@@ -494,18 +495,13 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
     })
     doc_topics_df.to_csv(TABLES / "doc_topics.csv", index=False, encoding="utf-8-sig")
 
-    # 3. Lưu word cloud từng chủ đề + lưới tổng hợp
     _plot_wordclouds(topic_word_freqs, topic_names)
+    _write_topics_detail_md(topics_df, df, M, n_samples=n_rep_docs)
 
-    # 4. Lưu tài liệu chi tiết chủ đề cho báo cáo
-    _write_topics_detail_md(topics_df, df, M, n_samples=5)
-
-    # 5. Khảo sát ngưỡng tau cho nhãn mờ
     df_tau = sweep_tau(M, taus=[float(x) for x in tau_sweep_vals], max_labels=max_labels)
     df_tau.to_csv(TABLES / "soft_label_tau.csv", index=False, encoding="utf-8-sig")
     _plot_tau_sweep(df_tau, chosen_tau=tau)
 
-    # 6. Ma trận đồng xuất hiện chủ đề
     co_mat = topic_cooccurrence(multi_labels, n_topics=n_topics)
     co_labels = [f"T{t:02d}" for t in range(n_topics)]
     pd.DataFrame(co_mat, index=co_labels, columns=co_labels).to_csv(
