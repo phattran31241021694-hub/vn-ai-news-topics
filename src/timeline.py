@@ -24,12 +24,15 @@ from src.features import load_articles
 from src.labeling import extract_entities
 
 
-def _month_to_quarter(months: pd.Series) -> pd.Series:
-    """Chuyển chuỗi YYYY-MM -> YYYYQ1..YYYYQ4; giá trị lỗi -> None."""
+def _month_to_period(months: pd.Series, period: str = "quarter") -> pd.Series:
+    """Chuyển YYYY-MM -> quý (YYYYQ1..4) hoặc nửa năm (YYYYH1..2) theo config timeline.period."""
     dt = pd.to_datetime(months.astype(str).str.slice(0, 7), format="%Y-%m", errors="coerce")
     out = pd.Series(index=months.index, dtype=object)
     valid = dt.notna()
-    out.loc[valid] = dt.loc[valid].dt.to_period("Q").astype(str)
+    if str(period).lower() == "half":
+        out.loc[valid] = dt.loc[valid].apply(lambda d: f"{d.year}H{1 if d.month <= 6 else 2}")
+    else:
+        out.loc[valid] = dt.loc[valid].dt.to_period("Q").astype(str)
     return out
 
 
@@ -71,7 +74,7 @@ def _init_gemini_client(use_gemini: bool):
 
 
 def _fallback_summary(
-    quarter: str,
+    period_label: str,
     n_docs: int,
     top_topics: list[tuple[int, str, float]],
     keywords: list[str],
@@ -79,15 +82,15 @@ def _fallback_summary(
     topic_txt = "; ".join(f"{name} ({share * 100:.1f}%)" for _, name, share in top_topics[:3])
     kw_txt = ", ".join(keywords[:6]) if keywords else "không có từ khóa nổi bật"
     return (
-        f"Trong quý {quarter} ghi nhận {n_docs} bài báo về AI, tập trung chủ yếu vào các chủ đề: {topic_txt}. "
-        f"Các từ khóa đặc trưng nổi bật trong giai đoạn này gồm: {kw_txt}."
+        f"Giai đoạn {period_label} ghi nhận {n_docs} bài báo về AI, tập trung chủ yếu vào các chủ đề: {topic_txt}. "
+        f"Các từ khóa đặc trưng nổi bật gồm: {kw_txt}."
     )
 
 
-def _summarize_quarter_with_gemini(
+def _summarize_period_with_gemini(
     client,
     model_name: str,
-    quarter: str,
+    period_label: str,
     n_docs: int,
     top_topics: list[tuple[int, str, float]],
     keywords: list[str],
@@ -100,14 +103,14 @@ def _summarize_quarter_with_gemini(
     titles_str = "\n".join(f"- {t}" for t in sample_titles)
     prompt = (
         "Bạn là biên tập viên tổng hợp xu hướng công nghệ và trí tuệ nhân tạo tại Việt Nam.\n"
-        f"Dưới đây là dữ liệu báo chí AI tiếng Việt trong quý {quarter} ({n_docs} bài):\n\n"
+        f"Dưới đây là dữ liệu báo chí AI tiếng Việt trong giai đoạn {period_label} ({n_docs} bài):\n\n"
         f"Top chủ đề chiếm tỷ trọng cao:\n{topics_str}\n\n"
-        f"Từ khóa đặc trưng của quý (c-TF-IDF): {', '.join(keywords[:12])}\n"
+        f"Từ khóa đặc trưng (c-TF-IDF): {', '.join(keywords[:12])}\n"
         f"Thực thể / tổ chức nổi bật: {', '.join(entities[:8]) if entities else 'Không rõ'}\n"
         f"Một số tiêu đề bài báo tiêu biểu:\n{titles_str}\n\n"
         "Hãy viết một đoạn tóm tắt ngắn gọn (2 đến 3 câu tiếng Việt, văn phong báo cáo học thuật, không gạch đầu dòng, "
         "không mở đầu kiểu 'Trong quý này...') nêu rõ các sự kiện, sản phẩm hoặc xu hướng AI chính được báo chí quan tâm "
-        "nhất trong quý này."
+        "nhất trong giai đoạn này."
     )
 
     last_err = None
@@ -124,22 +127,22 @@ def _summarize_quarter_with_gemini(
                 return text
         except Exception as e:
             last_err = e
-            time.sleep(2.0 * (attempt + 1))
+            time.sleep(3.0 * (attempt + 1))
 
-    print(f"   [Gemini] Quý {quarter} lỗi ({last_err}), dùng tóm tắt dự phòng.")
-    return _fallback_summary(quarter, n_docs, top_topics, keywords)
+    print(f"   [Gemini] Giai đoạn {period_label} lỗi ({last_err}), dùng tóm tắt dự phòng.")
+    return _fallback_summary(period_label, n_docs, top_topics, keywords)
 
 
 def _pick_representative_titles(
     df_q: pd.DataFrame,
     M_q: np.ndarray,
     top_topic_ids: list[int],
-    max_titles: int,
+    n_docs_per_topic: int,
 ) -> list[str]:
-    """Chọn tiêu đề tiêu biểu đại diện cho các chủ đề nổi bật nhất trong quý."""
+    """Chọn n_docs_per_topic bài tiêu biểu cho từng chủ đề trong top_topic_ids."""
     picked: list[str] = []
     seen: set[int] = set()
-    per_topic = max(1, (max_titles + len(top_topic_ids) - 1) // max(1, len(top_topic_ids)))
+    per_topic = max(1, int(n_docs_per_topic))
 
     for t in top_topic_ids:
         order = np.argsort(-M_q[:, t], kind="stable")
@@ -153,11 +156,9 @@ def _pick_representative_titles(
                 seen.add(idx)
                 picked.append(title)
                 added += 1
-            if added >= per_topic or len(picked) >= max_titles:
+            if added >= per_topic:
                 break
-        if len(picked) >= max_titles:
-            break
-    return picked[:max_titles]
+    return picked
 
 
 def _plot_timeline_overall(
@@ -169,12 +170,11 @@ def _plot_timeline_overall(
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    quarters = quarter_df["quarter"].tolist()
-    x = np.arange(len(quarters))
+    periods = quarter_df["quarter"].tolist()
+    x = np.arange(len(periods))
 
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(13, 8.2), sharex=True, gridspec_kw={"height_ratios": [1.0, 1.25]})
 
-    # Biểu đồ trên: Tổng số bài theo quý, tô màu theo chủ đề đứng đầu quý
     dom_ids = quarter_df["top_topic_id"].tolist()
     unique_dom = sorted(set(dom_ids))
     cmap = plt.get_cmap("tab10" if len(unique_dom) <= 10 else "tab20")
@@ -197,11 +197,10 @@ def _plot_timeline_overall(
         for tid in unique_dom
     ]
     ax1.set_ylabel("Số bài báo")
-    ax1.set_title("Tổng số bài báo AI theo quý (màu theo chủ đề dẫn đầu quý)")
+    ax1.set_title("Tổng số bài báo AI theo giai đoạn (màu theo chủ đề dẫn đầu)")
     ax1.grid(axis="y", alpha=0.3)
     ax1.legend(handles=handles, title="Chủ đề dẫn đầu", loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=8.5, frameon=False)
 
-    # Biểu đồ dưới: Diễn biến tỷ trọng (%) của top 5 chủ đề lớn nhất toàn giai đoạn
     mean_shares = share_by_q.mean(axis=0).sort_values(ascending=False)
     top_k = list(mean_shares.index[: min(5, len(mean_shares))])
     line_cmap = plt.get_cmap("tab10")
@@ -211,10 +210,10 @@ def _plot_timeline_overall(
         ax2.plot(x, y, marker="o", linewidth=2.0, color=line_cmap(i % 10), label=label)
 
     ax2.set_xticks(x)
-    ax2.set_xticklabels(quarters, rotation=35, ha="right")
+    ax2.set_xticklabels(periods, rotation=35, ha="right")
     ax2.set_ylabel("Tỷ trọng (%)")
-    ax2.set_xlabel("Quý")
-    ax2.set_title(f"Diễn biến tỷ trọng của {len(top_k)} chủ đề nổi bật nhất theo quý")
+    ax2.set_xlabel("Giai đoạn")
+    ax2.set_title(f"Diễn biến tỷ trọng của {len(top_k)} chủ đề nổi bật nhất")
     ax2.grid(alpha=0.3)
     ax2.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=8.5, frameon=False)
 
@@ -231,9 +230,10 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
     tl_cfg = cfg.get("timeline") or {}
 
     final_model = str(lbl_cfg.get("final_model", "nmf"))
-    n_top_topics = int(tl_cfg.get("top_topics", 3))
+    period_kind = str(tl_cfg.get("period", "quarter"))
+    n_top_topics = int(tl_cfg.get("n_top_topics", tl_cfg.get("top_topics", 3)))
+    n_docs_per_topic = int(tl_cfg.get("n_docs_per_topic", 2))
     n_top_keywords = int(tl_cfg.get("top_keywords", tl_cfg.get("n_keywords", 10)))
-    n_sample_titles = int(tl_cfg.get("sample_titles", tl_cfg.get("n_sample_docs", 6)))
     min_quarter_docs = int(tl_cfg.get("min_quarter_docs", 1))
     gemini_model = str(
         tl_cfg.get("gemini_model")
@@ -241,6 +241,7 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
         or lbl_cfg.get("model")
         or "gemini-2.5-flash"
     )
+    sleep_sec = float(lbl_cfg.get("gemini_sleep_seconds", 6))
 
     doc_topic_path = MODELS / f"doc_topic_{final_model}.npy"
     if not doc_topic_path.exists():
@@ -257,25 +258,22 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
     n_topics = M.shape[1]
     topic_names = _load_topic_names(n_topics)
 
-    quarters = _month_to_quarter(df["month"])
-    valid_mask = quarters.notna().values
+    periods = _month_to_period(df["month"], period=period_kind)
+    valid_mask = periods.notna().values
     df_v = df.loc[valid_mask].reset_index(drop=True)
     M_v = M[valid_mask]
-    q_v = quarters.loc[valid_mask].astype(str).reset_index(drop=True)
+    q_v = periods.loc[valid_mask].astype(str).reset_index(drop=True)
 
-    # Lọc các quý đủ ngưỡng số bài
     q_counts = q_v.value_counts()
-    valid_quarters = sorted(q for q, cnt in q_counts.items() if cnt >= min_quarter_docs)
-    if not valid_quarters:
-        valid_quarters = sorted(q_counts.index.tolist())
+    valid_periods = sorted(q for q, cnt in q_counts.items() if cnt >= min_quarter_docs)
+    if not valid_periods:
+        valid_periods = sorted(q_counts.index.tolist())
 
-    # Tính từ khóa đặc trưng cho từng quý bằng c-TF-IDF
-    q_to_idx = {q: i for i, q in enumerate(valid_quarters)}
+    q_to_idx = {q: i for i, q in enumerate(valid_periods)}
     q_labels = np.array([q_to_idx.get(q, -1) for q in q_v], dtype=int)
     ctfidf = CTfidf(df_v["text_clean"].tolist())
     q_ctfidf = ctfidf.top_words(q_labels, top_n=n_top_keywords)
 
-    # Khởi tạo Gemini và cache
     client = _init_gemini_client(use_gemini=use_gemini)
     cache_path = TABLES / "gemini_timeline_cache.json"
     cache: dict[str, str] = {}
@@ -289,8 +287,8 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
     share_records = {}
     md_lines = ["# Dòng thời gian nội dung tin tức AI tiếng Việt theo quý", ""]
 
-    print(f"Tổng hợp dòng thời gian cho {len(valid_quarters)} quý (Gemini: {'bật' if client else 'tắt'})...")
-    for q in valid_quarters:
+    print(f"Tổng hợp dòng thời gian cho {len(valid_periods)} giai đoạn (Gemini: {'bật' if client else 'tắt'})...")
+    for idx_q, q in enumerate(valid_periods):
         q_idx = q_to_idx[q]
         mask = (q_v == q).values
         df_q = df_v.loc[mask].reset_index(drop=True)
@@ -307,18 +305,19 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
 
         keywords = [_pretty_word(w) for w, _ in q_ctfidf.get(q_idx, [])[:n_top_keywords]]
         entities = extract_entities(df_q, top_n=8)
-        sample_titles = _pick_representative_titles(df_q, M_q, top_topic_ids, max_titles=n_sample_titles)
+        sample_titles = _pick_representative_titles(df_q, M_q, top_topic_ids, n_docs_per_topic=n_docs_per_topic)
 
         if client is not None:
             if q in cache and cache[q].strip():
                 summary = cache[q].strip()
             else:
-                summary = _summarize_quarter_with_gemini(
+                summary = _summarize_period_with_gemini(
                     client, gemini_model, q, n_q, top_topics, keywords, entities, sample_titles
                 )
                 cache[q] = summary
                 cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
-                time.sleep(0.4)
+                if idx_q < len(valid_periods) - 1 and sleep_sec > 0:
+                    time.sleep(sleep_sec)
         else:
             summary = _fallback_summary(q, n_q, top_topics, keywords)
 
@@ -335,7 +334,6 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
             "summary": summary,
         })
 
-        # Ghi mục quý vào timeline.md (dòng đầu là "# ...", app bỏ dòng 1)
         md_lines.append(f"## {q} ({n_q} bài)")
         md_lines.append("")
         md_lines.append(summary)
@@ -345,7 +343,7 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
         md_lines.append(f"- **Thực thể tiêu biểu:** {', '.join(entities) if entities else 'Không có'}")
         if sample_titles:
             md_lines.append("- **Bài báo tiêu biểu:**")
-            for title in sample_titles[:4]:
+            for title in sample_titles:
                 md_lines.append(f"  - {title}")
         md_lines.append("")
         print(f"  {q} ({n_q:4d} bài) | Dẫn đầu: T{top_topics[0][0]:02d} ({top_topics[0][2] * 100:.1f}%)")
