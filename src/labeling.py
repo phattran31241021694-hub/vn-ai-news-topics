@@ -37,7 +37,6 @@ from src.features import load_articles
 from src.soft_labels import assign_multi_labels, sweep_tau, topic_cooccurrence
 
 
-# Các từ tiếng Việt hay viết hoa đầu câu hoặc xuất hiện trong tiêu đề nhưng không phải thực thể riêng
 _ENTITY_STOP = {
     "AI", "Trí Tuệ Nhân Tạo", "Công Nghệ", "Việt", "Thế Giới", "Người Dùng", "Doanh Nghiệp",
     "Chuyên Gia", "Hiện Nay", "Theo", "Trong", "Với", "Khi", "Nếu", "Những", "Nhiều", "Một",
@@ -48,16 +47,15 @@ _ENTITY_STOP = {
 
 _ENTITY_PATTERN = re.compile(
     r"\b(?:"
-    r"[A-Z]{2,}(?:-[A-Z0-9]+)*"                                      # từ viết tắt: GPU, LLM, EU, FPT...
-    r"|[A-Z][a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*"                           # CamelCase: ChatGPT, OpenAI, DeepSeek, iPhone...
-    r"|[A-ZÀ-ỸĐ][a-zà-ỹđ0-9]+(?:\s+[A-ZÀ-ỸĐ][a-zà-ỹđ0-9]+){1,3}"     # cụm danh từ riêng 2-4 tiếng: Trung Quốc, Việt Nam...
-    r"|[A-Z][a-z]{2,}(?:[0-9]+(?:\.[0-9]+)?)?"                       # thương hiệu 1 từ Latin: Google, Nvidia, Apple, Claude...
+    r"[A-Z]{2,}(?:-[A-Z0-9]+)*"
+    r"|[A-Z][a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*"
+    r"|[A-ZÀ-ỸĐ][a-zà-ỹđ0-9]+(?:\s+[A-ZÀ-ỸĐ][a-zà-ỹđ0-9]+){1,3}"
+    r"|[A-Z][a-z]{2,}(?:[0-9]+(?:\.[0-9]+)?)?"
     r")\b"
 )
 
 
 def _find_vietnamese_font() -> str | None:
-    """Tìm font hỗ trợ đầy đủ dấu tiếng Việt trên macOS, Windows và Linux."""
     candidates = [
         "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
         "/System/Library/Fonts/Supplemental/Arial.ttf",
@@ -84,7 +82,6 @@ def extract_entities(df_topic: pd.DataFrame, top_n: int = 8) -> list[str]:
     """Trích xuất thực thể / tên riêng / thương hiệu tiêu biểu trong các bài thuộc chủ đề."""
     counts: Counter = Counter()
 
-    # Ưu tiên thẻ tags của tòa soạn nếu có
     if "tags" in df_topic.columns:
         for raw_tags in df_topic["tags"]:
             for tag in str(raw_tags or "").split(","):
@@ -92,22 +89,18 @@ def extract_entities(df_topic: pd.DataFrame, top_n: int = 8) -> list[str]:
                 if 2 <= len(t) <= 35 and t not in _ENTITY_STOP and t.lower() not in {"ai", "trí tuệ nhân tạo"}:
                     counts[t] += 2
 
-    # Kết hợp quét tên riêng / từ viết tắt trên tiêu đề và sapo
     titles = df_topic["title"].tolist() if "title" in df_topic.columns else []
     sapos = df_topic["sapo"].tolist() if "sapo" in df_topic.columns else [""] * len(titles)
     for title, sapo in zip(titles, sapos):
-        # Bỏ chữ đầu câu để giảm bắt nhầm từ thường viết hoa
         text = f"{title}. {sapo}"
         for idx, match in enumerate(_ENTITY_PATTERN.finditer(text)):
             token = match.group(0).strip()
             if token in _ENTITY_STOP or len(token) < 2:
                 continue
-            # Nếu là 1 từ duy nhất ở ngay đầu chuỗi (vị trí 0) và không phải viết tắt/CamelCase thì bỏ qua
             if idx == 0 and match.start() == 0 and " " not in token and not any(c.isupper() for c in token[1:]):
                 continue
             counts[token] += 1
 
-    # Gộp biến thể hoa/thường theo dạng xuất hiện nhiều nhất
     merged: dict[str, tuple[str, int]] = {}
     for ent, cnt in counts.most_common():
         key = ent.lower()
@@ -166,7 +159,7 @@ def _name_topic_with_gemini(
 ) -> dict:
     from google.genai import types
 
-    kw_str = ", ".join(_pretty_word(w) for w in keywords[:15])
+    kw_str = ", ".join(_pretty_word(w) for w in keywords)
     ent_str = ", ".join(entities[:8]) if entities else "Không rõ"
     samples = "\n".join(
         f"- {t}" + (f" | {s[:160]}" if s else "")
@@ -199,7 +192,7 @@ def _name_topic_with_gemini(
                 return parsed
         except Exception as e:
             last_err = e
-            time.sleep(2.0 * (attempt + 1))
+            time.sleep(3.0 * (attempt + 1))
 
     print(f"   [Gemini] Chủ đề {topic_id:02d} lỗi ({last_err}), dùng tên dự phòng.")
     return _fallback_label(topic_id, keywords)
@@ -250,11 +243,9 @@ def _plot_wordclouds(topic_word_freqs: dict[int, dict[str, float]], topic_names:
             random_state=42,
         ).generate_from_frequencies(freqs)
 
-        out_path = wc_dir / f"topic_{t:02d}.png"
-        wc.to_file(str(out_path))
+        wc.to_file(str(wc_dir / f"topic_{t:02d}.png"))
         generated_imgs.append((t, wc.to_array()))
 
-    # Hình tổng hợp dạng lưới cho báo cáo (results/figures/wordclouds.png)
     n_topics = len(generated_imgs)
     ncols = min(3, max(1, n_topics))
     nrows = math.ceil(n_topics / ncols)
@@ -313,7 +304,7 @@ def _plot_cooccurrence(co_mat: np.ndarray, topic_names: dict[int, str]) -> None:
 
     n_topics = co_mat.shape[0]
     plot_mat = co_mat.copy()
-    np.fill_diagonal(plot_mat, 0)  # ẩn đường chéo để làm nổi bật các cặp chủ đề giao nhau
+    np.fill_diagonal(plot_mat, 0)
 
     labels = [f"T{t:02d}: {topic_names[t][:22]}" for t in range(n_topics)]
     size = max(7.0, 0.65 * n_topics + 2.5)
@@ -340,7 +331,7 @@ def _write_topics_detail_md(
     topics_df: pd.DataFrame,
     df: pd.DataFrame,
     M: np.ndarray,
-    n_samples: int = 5,
+    n_samples: int = 3,
 ) -> None:
     lines = ["# Chi tiết các chủ đề\n"]
     for row in topics_df.itertuples(index=False):
