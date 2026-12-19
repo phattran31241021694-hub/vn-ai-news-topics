@@ -367,7 +367,7 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
     n_top_words = int(lbl_cfg.get("top_n_words", lbl_cfg.get("top_words", 10)))
     n_rep_docs = int(lbl_cfg.get("n_representative_docs", lbl_cfg.get("sample_docs", 3)))
     n_ent_docs = int(lbl_cfg.get("n_docs_for_entities", 100))
-    gemini_model = str(lbl_cfg.get("gemini_model") or lbl_cfg.get("model") or "gemini-2.5-flash")
+    gemini_model = str(lbl_cfg.get("gemini_model") or lbl_cfg.get("model") or "gemini-3.5-flash")
     sleep_sec = float(lbl_cfg.get("gemini_sleep_seconds", 6))
 
     tau = float(soft_cfg.get("tau", 0.2))
