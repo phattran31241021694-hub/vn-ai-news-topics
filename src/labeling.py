@@ -156,7 +156,7 @@ def _name_topic_with_gemini(
     entities: list[str],
     sample_titles: list[str],
     sample_sapos: list[str],
-) -> dict:
+) -> dict | None:
     from google.genai import types
 
     kw_str = ", ".join(_pretty_word(w) for w in keywords)
@@ -195,8 +195,7 @@ def _name_topic_with_gemini(
             time.sleep(3.0 * (attempt + 1))
 
     print(f"   [Gemini] Chủ đề {topic_id:02d} lỗi ({last_err}), dùng tên dự phòng.")
-    return _fallback_label(topic_id, keywords)
-
+    return None
 
 def _init_gemini_client(use_gemini: bool):
     if not use_gemini:
@@ -453,13 +452,16 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
             if cache_key in cache and cache[cache_key].get("name"):
                 info = cache[cache_key]
             else:
-                sample_titles = rep_df["title"].astype(str).tolist() if "title" in rep_df.columns else []
+               sample_titles = rep_df["title"].astype(str).tolist() if "title" in rep_df.columns else []
                 sample_sapos = rep_df["sapo"].astype(str).tolist() if "sapo" in rep_df.columns else [""] * len(sample_titles)
                 info = _name_topic_with_gemini(
                     client, gemini_model, t, raw_words, entities, sample_titles, sample_sapos
                 )
-                cache[cache_key] = info
-                cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+                if info is not None:
+                    cache[cache_key] = info
+                    cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+                else:
+                    info = _fallback_label(t, raw_words)
                 if t < n_topics - 1 and sleep_sec > 0:
                     time.sleep(sleep_sec)
         else:
