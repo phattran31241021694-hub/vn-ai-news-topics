@@ -197,6 +197,7 @@ def _name_topic_with_gemini(
     print(f"   [Gemini] Chủ đề {topic_id:02d} lỗi ({last_err}), dùng tên dự phòng.")
     return None
 
+
 def _init_gemini_client(use_gemini: bool):
     if not use_gemini:
         return None
@@ -366,7 +367,7 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
     n_top_words = int(lbl_cfg.get("top_n_words", lbl_cfg.get("top_words", 10)))
     n_rep_docs = int(lbl_cfg.get("n_representative_docs", lbl_cfg.get("sample_docs", 3)))
     n_ent_docs = int(lbl_cfg.get("n_docs_for_entities", 100))
-    gemini_model = str(lbl_cfg.get("gemini_model") or lbl_cfg.get("model") or "gemini-2.5-flash")
+    gemini_model = str(lbl_cfg.get("gemini_model") or lbl_cfg.get("model") or "gemini-3.5-flash")
     sleep_sec = float(lbl_cfg.get("gemini_sleep_seconds", 6))
 
     tau = float(soft_cfg.get("tau", 0.2))
@@ -452,7 +453,7 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
             if cache_key in cache and cache[cache_key].get("name"):
                 info = cache[cache_key]
             else:
-               sample_titles = rep_df["title"].astype(str).tolist() if "title" in rep_df.columns else []
+                sample_titles = rep_df["title"].astype(str).tolist() if "title" in rep_df.columns else []
                 sample_sapos = rep_df["sapo"].astype(str).tolist() if "sapo" in rep_df.columns else [""] * len(sample_titles)
                 info = _name_topic_with_gemini(
                     client, gemini_model, t, raw_words, entities, sample_titles, sample_sapos
