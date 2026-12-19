@@ -96,7 +96,7 @@ def _summarize_period_with_gemini(
     keywords: list[str],
     entities: list[str],
     sample_titles: list[str],
-) -> str:
+) -> str | None:
     from google.genai import types
 
     topics_str = "\n".join(f"- {name}: {share * 100:.1f}%" for _, name, share in top_topics)
@@ -130,7 +130,7 @@ def _summarize_period_with_gemini(
             time.sleep(3.0 * (attempt + 1))
 
     print(f"   [Gemini] Giai đoạn {period_label} lỗi ({last_err}), dùng tóm tắt dự phòng.")
-    return _fallback_summary(period_label, n_docs, top_topics, keywords)
+    return None
 
 
 def _pick_representative_titles(
@@ -239,7 +239,7 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
         tl_cfg.get("gemini_model")
         or lbl_cfg.get("gemini_model")
         or lbl_cfg.get("model")
-        or "gemini-2.5-flash"
+        or "gemini-3.5-flash"
     )
     sleep_sec = float(lbl_cfg.get("gemini_sleep_seconds", 6))
 
@@ -314,8 +314,11 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
                 summary = _summarize_period_with_gemini(
                     client, gemini_model, q, n_q, top_topics, keywords, entities, sample_titles
                 )
-                cache[q] = summary
-                cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+                if summary:
+                    cache[q] = summary
+                    cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+                else:
+                    summary = _fallback_summary(q, n_q, top_topics, keywords)
                 if idx_q < len(valid_periods) - 1 and sleep_sec > 0:
                     time.sleep(sleep_sec)
         else:
