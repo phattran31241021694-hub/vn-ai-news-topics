@@ -12,7 +12,7 @@ import pandas as pd
 
 def assign_multi_labels(M: np.ndarray, tau: float, max_labels: int) -> list[list[int]]:
     """Mỗi bài -> danh sách chỉ số chủ đề của bài (ngưỡng tau, tối đa max_labels nhãn, chủ đề cao nhất đứng đầu)."""
-     arr = np.asarray(M, dtype=float)
+    arr = np.asarray(M, dtype=float)
     if arr.ndim == 1:
         arr = arr[None, :]
     if arr.ndim != 2 or arr.shape[1] == 0:
