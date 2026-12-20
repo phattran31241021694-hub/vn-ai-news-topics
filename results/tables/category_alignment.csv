@@ -1,0 +1,16 @@
+﻿topic,topic_label,n_mapped_docs,dominant_category,purity,overall_nmi,overall_ari
+0,T00: Thị trường card đồ họa và chip GPU,171,Công nghệ,0.9649,0.095,0.0012
+1,T01: Thiết bị phần cứng và laptop AI,194,Công nghệ,0.9897,0.095,0.0012
+2,T02: Phát triển ứng dụng AI Việt Nam,1429,Công nghệ,0.7565,0.095,0.0012
+3,T03: Chatbot AI trong tìm kiếm thông tin,810,Công nghệ,0.9432,0.095,0.0012
+4,T04: Phát triển và ứng dụng robot hình người,830,Công nghệ,0.941,0.095,0.0012
+5,T05: Nguy cơ tấn công mạng từ các mô hình AI,580,Công nghệ,0.8414,0.095,0.0012
+6,T06: Đầu tư vốn và tài chính AI,529,Công nghệ,0.7467,0.095,0.0012
+7,T07: Ứng dụng AI sáng tạo nội dung và Deepfake,668,Công nghệ,0.6751,0.095,0.0012
+8,T08: Ảnh hưởng của AI đến việc làm,554,Công nghệ,0.8249,0.095,0.0012
+9,T09: Tranh chấp giữa Elon Musk và OpenAI,432,Công nghệ,0.9537,0.095,0.0012
+10,T10: Robot hút bụi lau nhà thông minh,126,Công nghệ,0.9603,0.095,0.0012
+11,T11: Tính năng AI trên Samsung và Apple,287,Công nghệ,0.9861,0.095,0.0012
+12,T12: AI trong chẩn đoán và điều trị,463,Công nghệ,0.7948,0.095,0.0012
+13,T13: Ứng dụng camera AI giám sát giao thông,217,Xã hội,0.5991,0.095,0.0012
+14,T14: Cuộc chiến chip AI Mỹ Trung,422,Công nghệ,0.8815,0.095,0.0012

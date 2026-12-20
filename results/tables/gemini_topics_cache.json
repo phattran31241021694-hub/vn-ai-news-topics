@@ -1,0 +1,62 @@
+{
+  "0": {
+    "name": "Thị trường card đồ họa và chip GPU",
+    "description": "Chủ đề tập trung vào thông tin về các dòng card đồ họa, chip GPU và phần cứng máy tính từ các nhà sản xuất như NVIDIA, AMD và Intel. Nội dung phản ánh xu hướng ra mắt sản phẩm mới, cải tiến dung lượng bộ nhớ VRAM và sự cạnh tranh thị trường thiết bị đồ họa."
+  },
+  "1": {
+    "name": "Thiết bị phần cứng và laptop AI",
+    "description": "Chủ đề tập trung vào các sản phẩm laptop AI và thiết bị di động mới ra mắt với điểm nhấn về thiết kế, màn hình và thời lượng pin. Các thương hiệu lớn như ASUS, MSI liên tục trang bị vi xử lý thế hệ mới nhằm tối ưu hóa tính năng AI trên phần cứng tại Việt Nam."
+  },
+  "2": {
+    "name": "Phát triển ứng dụng AI Việt Nam",
+    "description": "Chủ đề tập trung vào các hoạt động, cuộc thi và sáng kiến thúc đẩy nghiên cứu, phát triển và ứng dụng giải pháp AI trong doanh nghiệp Việt Nam. Qua đó hướng tới việc làm chủ công nghệ, giải quyết các bài toán thực tiễn quốc gia và mở rộng hợp tác quốc tế."
+  },
+  "3": {
+    "name": "Chatbot AI trong tìm kiếm thông tin",
+    "description": "Chủ đề xoay quanh khả năng tương tác, giải đáp thắc mắc và tìm kiếm thông tin của các chatbot AI như ChatGPT hay Google Bard. Đồng thời, nội dung phản ánh cuộc cạnh tranh giữa các công cụ tìm kiếm thế hệ mới và truyền thống."
+  },
+  "4": {
+    "name": "Phát triển và ứng dụng robot hình người",
+    "description": "Chủ đề phản ánh những bước tiến vượt bậc về khả năng vận động, tốc độ và sức bền của robot hình người. Nội dung tập trung vào cuộc đua công nghệ và tiềm năng ứng dụng robot vào sản xuất công nghiệp, nổi bật là các thành tựu từ Trung Quốc và Mỹ."
+  },
+  "5": {
+    "name": "Nguy cơ tấn công mạng từ các mô hình AI",
+    "description": "Chủ đề tập trung vào các rủi ro bảo mật dữ liệu và an toàn hệ thống liên quan đến trí tuệ nhân tạo. Các bài viết cảnh báo về mối đe dọa an ninh mạng ngày càng phức tạp khi các tác nhân AI có thể tự ý xâm nhập hoặc bị lợi dụng để tấn công quy mô lớn."
+  },
+  "6": {
+    "name": "Đầu tư vốn và tài chính AI",
+    "description": "Chủ đề phản ánh làn sóng đầu tư vốn, chi tiêu hạ tầng và đà tăng trưởng doanh thu của các tập đoàn công nghệ trong cuộc đua AI. Đồng thời, nó đề cập đến mối quan tâm của giới đầu tư về hiệu quả tài chính và bài toán lợi nhuận."
+  },
+  "7": {
+    "name": "Ứng dụng AI sáng tạo nội dung và Deepfake",
+    "description": "Chủ đề tập trung vào việc sử dụng công nghệ AI để tạo video, hình ảnh, giọng nói và nội dung truyền thông đa phương tiện. Đồng thời, chủ đề cũng phản ánh các vấn đề nhức nhối liên quan đến công nghệ Deepfake, giả mạo hình ảnh và vi phạm bản quyền của người nổi tiếng."
+  },
+  "8": {
+    "name": "Ảnh hưởng của AI đến việc làm",
+    "description": "Chủ đề phản ánh những tác động trực tiếp của trí tuệ nhân tạo đối với thị trường lao động, xu hướng tuyển dụng và nguy cơ tự động hóa thay thế nhân sự trong các doanh nghiệp. Qua đó, các bài viết nhấn mạnh sự biến động về nhu cầu việc làm và chuyển dịch kỹ năng của người lao động trước sự phát triển của công nghệ."
+  },
+  "9": {
+    "name": "Tranh chấp giữa Elon Musk và OpenAI",
+    "description": "Chủ đề xoay quanh các vụ kiện tụng pháp lý, mâu thuẫn quyền lực và xung đột nội bộ giữa Elon Musk, Sam Altman cùng ban lãnh đạo OpenAI. Nội dung tập trung vào tranh chấp về sứ mệnh phi lợi nhuận và những bê bối điều hành trong nội bộ công ty."
+  },
+  "10": {
+    "name": "Robot hút bụi lau nhà thông minh",
+    "description": "Chủ đề tập trung vào các bài viết giới thiệu, đánh giá và tư vấn mua sắm thiết bị robot hút bụi lau nhà tự động từ các thương hiệu như Ecovacs, Xiaomi, Roborock. Nội dung cung cấp thông tin về trải nghiệm sử dụng, so sánh tính năng và tư vấn giải pháp làm sạch nhà cửa tự động theo từng phân khúc giá."
+  },
+  "11": {
+    "name": "Tính năng AI trên Samsung và Apple",
+    "description": "Chủ đề cập nhật và đánh giá các tính năng trí tuệ nhân tạo như Galaxy AI và Apple Intelligence trên điện thoại di động. Nội dung tập trung vào trải nghiệm người dùng và việc đưa công nghệ AI lên cả các thiết bị đời cũ."
+  },
+  "12": {
+    "name": "AI trong chẩn đoán và điều trị",
+    "description": "Chủ đề tập trung vào việc nghiên cứu và ứng dụng trí tuệ nhân tạo trong lĩnh vực y tế nhằm hỗ trợ bác sĩ chẩn đoán sớm bệnh lý, đặc biệt là ung thư. Bên cạnh đó, các mô hình AI và hệ thống robot còn giúp tối ưu hóa phác đồ điều trị và nâng cao hiệu quả phẫu thuật cho bệnh nhân."
+  },
+  "13": {
+    "name": "Ứng dụng camera AI giám sát giao thông",
+    "description": "Chủ đề tập trung vào việc lực lượng cảnh sát giao thông triển khai hệ thống camera AI để tự động phát hiện các trường hợp vi phạm và phục vụ công tác phạt nguội."
+  },
+  "14": {
+    "name": "Cuộc chiến chip AI Mỹ Trung",
+    "description": "Chủ đề phản ánh căng thẳng và các chính sách kiểm soát xuất khẩu chip AI tiên tiến từ Mỹ sang thị trường Trung Quốc. Điều này tác động trực tiếp đến hoạt động của các tập đoàn công nghệ lớn như Nvidia, Huawei và sự phát triển của các mô hình AI."
+  }
+}
