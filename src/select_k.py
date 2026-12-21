@@ -1,18 +1,15 @@
-"""Chọn số cụm k và tham số HDBSCAN. Người phụ trách: B.
+"""Chọn số cụm k và tham số HDBSCAN. Người phụ trách: Phát.
 
     python -m src.select_k
-    python -m src.select_k --truyen-thong   # bỏ SBERT và bước thử tham số HDBSCAN
 
-Đầu vào: vector trong data/ (bước features) và data/articles_clean.csv.
+Đầu vào: vector trong data/ (bước features, gồm cả X_sbert.npy) và data/articles_clean.csv.gz.
 Đầu ra:  results/tables/sweep_k.csv, results/figures/sweep_k.png  (quét k cho K-means, Agglomerative, LDA, LSI, NMF)
          results/tables/k_best.json                               (k được chọn, bước so sánh mô hình đọc file này)
-         results/tables/hdbscan_params.csv                        (HDBSCAN với từng min_cluster_size)
+         results/tables/hdbscan_params.csv                        (HDBSCAN trên SBERT với từng min_cluster_size)
 
 Cách chọn k: C_v thường tăng dần theo k nên không lấy k lớn nhất. Lấy k NHỎ NHẤT có C_v trung bình
 (qua mọi mô hình trên TF-IDF, Doc2Vec, BoW; không tính SBERT) cách đỉnh dưới 0,01: thêm cụm không làm chủ đề rõ hơn đáng kể, mà ít cụm thì dễ đặt tên hơn.
-Muốn cố định k thì ghi số vào models.k_best trong configs/config.yaml (thay cho "auto").
 """
-import argparse
 import json
 
 import pandas as pd
@@ -68,34 +65,26 @@ def plot_sweep(df: pd.DataFrame) -> None:
     plt.close(fig)
 
 
-def hdbscan_params(cfg: dict) -> None:
-    """HDBSCAN không nhận k; tham số chính là min_cluster_size."""
-    ctx = Context(cfg)
-    for rep in ctx.reps:
-        for m in cfg["models"]["hdbscan"]["min_cluster_size_sweep"]:
-            print(f"[{rep}] min_cluster_size={m}")
-            try:
-                lab, _ = C.run_hdbscan(ctx.dense[rep], m, cfg["models"]["umap"], ctx.seed)
-            except NotImplementedError as e:
-                print(f"   bỏ qua: {e}")
-                return
-            ctx.score(rep, "hdbscan", int(lab.max() + 1), lab, min_cluster_size=m)
+def hdbscan_params(ctx: Context) -> None:
+    """HDBSCAN (chỉ trên SBERT) không nhận k; tham số chính là min_cluster_size. UMAP giảm chiều một lần."""
+    cfg = ctx.cfg
+    ctx.rows = []   # bỏ các dòng sweep_k để hdbscan_params.csv chỉ chứa HDBSCAN
+    X_umap = C.reduce_umap(ctx.dense["sbert"], cfg["models"]["umap"], ctx.seed)
+    for m in cfg["models"]["hdbscan"]["min_cluster_size_sweep"]:
+        print(f"[sbert] min_cluster_size={m}")
+        lab, _ = C.run_hdbscan(X_umap, m)
+        ctx.score("sbert", "hdbscan", int(lab.max() + 1), lab, min_cluster_size=m)
     ctx.save_table("hdbscan_params.csv")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--truyen-thong", action="store_true",
-                        help="chỉ biểu diễn truyền thống: bỏ SBERT và bước thử tham số HDBSCAN (phần của Trí)")
-    only_classic = parser.parse_args().truyen_thong
-    cfg = load_config()
-    df = sweep_k(Context(cfg, skip=["sbert"] if only_classic else []))
+    ctx = Context(load_config())
+    df = sweep_k(ctx)
     plot_sweep(df)
     k = choose_k(df)
     K_BEST_FILE.write_text(json.dumps({"k_best": k}), encoding="utf-8")
     print(f"Chọn k = {k} (ghi vào {K_BEST_FILE})")
-    if not only_classic:
-        hdbscan_params(cfg)
+    hdbscan_params(ctx)
 
 
 if __name__ == "__main__":

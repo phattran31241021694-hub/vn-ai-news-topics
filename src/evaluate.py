@@ -1,4 +1,4 @@
-"""Thước đo dùng chung cho MỌI mô hình. Người phụ trách: B.
+"""Thước đo dùng chung cho MỌI mô hình. Người phụ trách: Phát.
 
 Đã viết sẵn để cả nhóm chấm bằng cùng một hàm. Không sửa công thức khi chưa báo cả nhóm.
 """
@@ -71,15 +71,14 @@ class CoherenceScorer:
 
 
 class CTfidf:
-    """c-TF-IDF (dùng để lấy từ khóa của từng cụm khi chấm coherence; phần đặt tên chủ đề cũng dùng được):
-     gộp mọi bài trong một cụm thành MỘT văn bản rồi tính trọng số từ của cụm đó.
+    """c-TF-IDF (dùng để lấy từ khóa của từng cụm khi chấm coherence; phần đặt tên chủ đề cũng dùng):
+    gộp mọi bài trong một cụm thành MỘT văn bản rồi tính trọng số từ của cụm đó.
     W(t, c) = tf(t, c) * log(1 + A / f(t)), với tf chuẩn hóa theo độ dài cụm, A = số từ trung bình mỗi cụm,
     f(t) = tổng số lần t xuất hiện ở mọi cụm (công thức của BERTopic). Từ điển dựng một lần cho cả tập."""
 
     def __init__(self, texts_clean: list[str]):
         from sklearn.feature_extraction.text import CountVectorizer
-        min_df = 5 if len(texts_clean) >= 100 else 1   # tập nhỏ (test) không lọc từ hiếm
-        self.vec = CountVectorizer(token_pattern=r"\S+", lowercase=False, min_df=min_df, max_df=0.5)
+        self.vec = CountVectorizer(token_pattern=r"\S+", lowercase=False, min_df=5, max_df=0.5)
         self.counts = self.vec.fit_transform(texts_clean)
         self.words = self.vec.get_feature_names_out()
 

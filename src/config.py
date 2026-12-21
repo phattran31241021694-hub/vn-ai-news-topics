@@ -5,13 +5,12 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"                         # mọi file dữ liệu (.csv, .npy) nằm ở đây
-RAW_CSV = DATA / "articles_raw.csv"          # dữ liệu gốc; trong repo là bản nén .csv.gz
-if not RAW_CSV.exists():
-    RAW_CSV = RAW_CSV.with_suffix(".csv.gz")  # pandas đọc thẳng được file nén
-CLEAN_CSV = DATA / "articles_clean.csv"      # dữ liệu đã tiền xử lý (bước 1)
+RAW_CSV = DATA / "articles_raw.csv.gz"       # dữ liệu gốc (nén; pandas đọc và ghi thẳng file .gz)
+CLEAN_CSV = DATA / "articles_clean.csv.gz"   # dữ liệu đã tiền xử lý (bước 1)
 TABLES = ROOT / "results" / "tables"
 FIGURES = ROOT / "results" / "figures"
 MODELS = ROOT / "results" / "models"
+REPRESENTATIONS = ["tfidf", "doc2vec", "sbert"]
 
 
 def load_config(path: Path = ROOT / "configs" / "config.yaml") -> dict:

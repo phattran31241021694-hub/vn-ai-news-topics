@@ -1,4 +1,4 @@
-"""Khám phá dữ liệu (EDA). Người phụ trách: A.   Chạy: python -m src.eda   (sau bước tiền xử lý)
+"""Khám phá dữ liệu (EDA). Người phụ trách: My.   Chạy: python -m src.eda   (sau bước tiền xử lý)
 
 Đầu ra:
   results/tables/eda_by_source.csv   số bài thô / sau làm sạch, độ dài bài, khoảng thời gian theo từng nguồn

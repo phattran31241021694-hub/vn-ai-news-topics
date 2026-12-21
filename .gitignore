@@ -1,13 +1,16 @@
 __pycache__/
+*.pyc
+.pytest_cache/
 .venv/
 venv/
 .ipynb_checkpoints/
+.vscode/
 .env
+# bản chưa nén (~120 MB, vượt giới hạn 100 MB của GitHub); code chỉ dùng bản .csv.gz
 data/articles_clean.csv
+# chỉ giữ dữ liệu nén: .csv.gz và X_tfidf.npz (app cần). X_doc2vec.npy, X_sbert.npy tự tạo lại khi chạy pipeline
 data/X_*
 !data/X_tfidf.npz
-!data/X_doc2vec.npy
 results/models/*
 !results/models/tfidf_vectorizer.joblib
 !results/models/nmf.joblib
-!results/models/doc2vec.model

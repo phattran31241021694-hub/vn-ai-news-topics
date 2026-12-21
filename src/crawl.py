@@ -1,4 +1,4 @@
-"""Bước 0: cào bài báo về AI từ 3 nguồn: VnExpress, VTV, GenK. Người phụ trách: A.
+"""Bước 0: cào bài báo về AI từ 3 nguồn: VnExpress, VTV, GenK. Người phụ trách: My.
 
 Cài thư viện (một lần):
     pip install requests beautifulsoup4 lxml
@@ -7,12 +7,12 @@ Chạy (mất vài giờ):
     python -m src.crawl                   # cả 3 nguồn
     python -m src.crawl --source genk     # một nguồn: vnexpress | vtv | genk
     python -m src.crawl --limit 5         # chạy thử: mỗi nguồn tối đa 5 bài
-    python run_pipeline.py --cao          # cào lại từ đầu (xóa file cũ) rồi chạy cả pipeline
 
 Kết quả: data/articles_raw.csv (đổi bằng --out), mỗi dòng một bài, các cột:
     url, source, title, sapo, body, published_at, category, tags
 
 Chạy lại lệnh thì bài đã có trong file được bỏ qua, chỉ thêm bài mới (bị ngắt giữa chừng cứ chạy lại).
+Cào xong, file được nén thành data/articles_raw.csv.gz (bước tiền xử lý đọc file này) và xóa bản .csv.
 
 Cách lấy link bài:
   - VnExpress: trang chủ đề "Trí tuệ nhân tạo" + trang "Tin theo ngày" (ARCHIVE) từng tháng từ DATE_FROM tới nay
@@ -27,9 +27,11 @@ Link đã xét mà bị bỏ được ghi vào articles_skipped.txt để lần 
 """
 import argparse
 import csv
+import gzip
 import html as htmllib
 import json
 import re
+import shutil
 import time
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urljoin
@@ -465,6 +467,9 @@ def main() -> None:
     done = load_done_urls()
     total = sum(crawl_source(s, args.limit, done) for s in sources)
     print(f"\nXong: thêm {total} bài. File: {OUT_CSV}")
+    with open(OUT_CSV, "rb") as f, gzip.open(OUT_CSV.with_name(OUT_CSV.name + ".gz"), "wb", compresslevel=9) as g:
+        shutil.copyfileobj(f, g)   # bản nén để up lên GitHub (giới hạn 25 MB)
+    OUT_CSV.unlink()
 
 
 if __name__ == "__main__":

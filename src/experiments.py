@@ -1,4 +1,5 @@
 """Phần dùng chung cho bước chọn k (src/select_k.py) và so sánh mô hình (src/compare_models.py).
+Người phụ trách: Phát.
 
 Cách chấm (giống nhau cho mọi mô hình, hàm trong src/evaluate.py):
   - n_clusters, noise_ratio (% bài nhiễu), largest_cluster_share (cụm lớn nhất), silhouette_cos, compactness_cos,
@@ -21,44 +22,36 @@ from src import clustering as C
 from src import evaluate as E
 from src import topic_models as T
 from src.categories import reference_labels
-from src.config import MODELS, TABLES
+from src.config import MODELS, REPRESENTATIONS, TABLES
 from src.evaluate import CTfidf
-from src.features import available_representations, load_articles, load_representation
+from src.features import load_articles, load_representation
 
 K_BEST_FILE = TABLES / "k_best.json"   # src/select_k.py ghi, src/compare_models.py đọc
 
 
 def k_best(cfg: dict) -> int:
-    """k dùng cho mô hình cuối: config ghi số cụ thể thì dùng số đó; ghi "auto" thì lấy k do select_k vừa chọn."""
-    k = cfg["models"]["k_best"]
-    if k != "auto":
-        return int(k)
-    if not K_BEST_FILE.exists():
-        raise SystemExit("Chưa có results/tables/k_best.json: chạy bước chọn k trước (python -m src.select_k).")
+    """k dùng cho mô hình cuối: k do select_k chọn, đọc từ k_best.json."""
     return int(json.loads(K_BEST_FILE.read_text(encoding="utf-8"))["k_best"])
 
 
 class Context:
     """Dữ liệu dùng chung, đọc một lần; gom các dòng kết quả vào self.rows."""
 
-    def __init__(self, cfg, skip=()):
+    def __init__(self, cfg):
         self.cfg = cfg
         self.seed = cfg["seed"]
-        if "tfidf" not in available_representations():
-            raise SystemExit("Chưa có data/X_tfidf.npz. Chạy bước 2 trước: python -m src.features "
-                             "(cần cả TF-IDF vì mô hình chủ đề được chấm trong không gian TF-IDF).")
         df = load_articles()
         self.texts_clean = df["text_clean"].tolist()
         self.reference = reference_labels(df, cfg).values   # chuyên mục đã gộp, chỉ để tính NMI/ARI
         self.tokens = [t.split() for t in self.texts_clean]
-        self.reps = {n: load_representation(n) for n in available_representations() if n not in skip}
+        self.reps = {n: load_representation(n) for n in REPRESENTATIONS}
         self.dense = {n: C.dense(X, self.seed) for n, X in self.reps.items()}
         self.scorer = E.CoherenceScorer(self.tokens)
         self.ctfidf = CTfidf(self.texts_clean)
         self.dictionary, self.corpus = T.bow_corpus(self.tokens)
         self.feature_names = joblib.load(MODELS / "tfidf_vectorizer.joblib").get_feature_names_out()
         self.rows = []
-        print(f"{len(self.tokens)} bài; biểu diễn có sẵn: {list(self.reps)}")
+        print(f"{len(self.tokens)} bài; biểu diễn: {list(self.reps)}")
 
     def score(self, rep, model, k, labels, top_words=None, **extra):
         """Chấm một kết quả và thêm vào self.rows. Trả về top_words (cụm: lấy bằng c-TF-IDF nếu không truyền).

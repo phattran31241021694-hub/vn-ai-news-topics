@@ -30,11 +30,10 @@ labeling:
   top_n_words: 10
   n_representative_docs: 3  # số bài tiêu biểu (điểm thành viên cao nhất) gửi Gemini và ghi trong topics_detail.md
   n_docs_for_entities: 100  # số bài điểm cao nhất mỗi chủ đề dùng để đếm danh từ riêng
-  gemini_model: "gemini-3.5-flash"   # đổi nếu Google đổi tên model
+  gemini_model: "gemini-3.5-flash-lite"   # đổi nếu Google đổi tên model
   gemini_sleep_seconds: 6   # nghỉ giữa hai lượt gọi Gemini (bản miễn phí giới hạn số lượt/phút)
 
 timeline:                   # phần 2: nội dung theo quý (python -m src.timeline)
-  period: quarter           # quarter = quý (2023Q1 ...), half = nửa năm
   n_top_topics: 3           # số chủ đề lớn nhất mỗi quý
   n_docs_per_topic: 2       # số bài tiêu biểu mỗi chủ đề trong quý (gửi Gemini và ghi trong timeline.md)
 

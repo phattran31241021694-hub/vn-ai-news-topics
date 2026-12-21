@@ -1,12 +1,10 @@
-"""Nhánh phân cụm: K-means, Agglomerative (B), HDBSCAN (Trí).
+"""Nhánh phân cụm. Người phụ trách: Phát (K-means, Agglomerative), Trí (HDBSCAN).
 
 Quy ước: mọi hàm nhận X (N x d, đã chuẩn hóa L2) và trả về mảng nhãn độ dài N. HDBSCAN trả -1 cho điểm nhiễu.
 
-TF-IDF có ~100 nghìn chiều nên Agglomerative và HDBSCAN nhận bản rút gọn dense(X) (LSA 200 chiều,
-chuẩn hóa lại L2) để chạy được; K-means chạy thẳng trên ma trận thưa.
+TF-IDF có ~100 nghìn chiều nên Agglomerative nhận bản rút gọn dense(X) (LSA 200 chiều,
+chuẩn hóa lại L2) để chạy được; K-means chạy thẳng trên ma trận thưa. HDBSCAN chỉ chạy trên SBERT (đã giảm chiều UMAP).
 """
-import hashlib
-
 import numpy as np
 from scipy import sparse
 from scipy.cluster.hierarchy import fcluster, linkage
@@ -38,52 +36,23 @@ def cut_tree(Z, k: int) -> np.ndarray:
     return fcluster(Z, t=k, criterion="maxclust") - 1
 
 
-def run_hdbscan(X_dense: np.ndarray, min_cluster_size: int, umap_cfg: dict, seed: int):
-    """PHẦN CỦA TRÍ (xem HUONG_DAN_Tri.md). Giảm chiều bằng UMAP rồi phân cụm bằng HDBSCAN.
-
-    Đầu vào: X_dense (N x d, đã chuẩn hóa L2), min_cluster_size, umap_cfg = config models.umap, seed.
-    Trả về:  (labels, clusterer)
-             labels: mảng N số nguyên, -1 = điểm nhiễu
-             clusterer: đối tượng hdbscan.HDBSCAN đã fit với prediction_data=True
-                        (bước so sánh gọi hdbscan.all_points_membership_vectors(clusterer) để lấy nhãn mờ)
-    """
-    import hdbscan
-    from src.config import load_config
-
-    h = load_config().get("models", {}).get("hdbscan") or {}
-    Z = reduce_umap(X_dense, umap_cfg, seed)
-
-    def fit(method: str):
-        clusterer = hdbscan.HDBSCAN(min_cluster_size=int(min_cluster_size), min_samples=h.get("min_samples", 10),
-                                    metric="euclidean", cluster_selection_method=method, prediction_data=True)
-        return clusterer.fit_predict(Z), clusterer
-
-    method = h.get("cluster_selection_method", "eom")
-    labels, clusterer = fit(method)
-    if labels.max() < 1 and method == "eom":   # dưới 2 cụm thì không chấm được: thử lại với "leaf"
-        print("   [HDBSCAN] eom cho dưới 2 cụm, chuyển sang leaf")
-        labels, clusterer = fit("leaf")
-    return labels, clusterer
-
-
-_UMAP_CACHE: dict = {}
-
-
 def reduce_umap(X: np.ndarray, umap_cfg: dict, seed: int) -> np.ndarray:
-    """UMAP theo khoảng cách cosine. Nhớ kết quả để khi thử nhiều min_cluster_size chỉ giảm chiều một lần."""
+    """Giảm chiều UMAP theo cosine (đầu vào cho HDBSCAN). Người gọi giảm chiều một lần rồi dùng lại."""
     from umap import UMAP
+    return UMAP(n_components=umap_cfg["n_components"], n_neighbors=umap_cfg["n_neighbors"],
+                min_dist=0.0, metric="cosine", random_state=seed).fit_transform(np.ascontiguousarray(X))
 
-    params = dict(n_neighbors=umap_cfg.get("n_neighbors", 15), n_components=umap_cfg.get("n_components", 5),
-                  min_dist=umap_cfg.get("min_dist", 0.0), metric=umap_cfg.get("metric", "cosine"))
-    X = np.ascontiguousarray(X)
-    key = (hashlib.sha1(X.tobytes()).hexdigest(), X.shape, tuple(params.items()), seed)
-    if key not in _UMAP_CACHE:
-        _UMAP_CACHE[key] = UMAP(random_state=seed, **params).fit_transform(X)
-    return _UMAP_CACHE[key]
+
+def run_hdbscan(X_umap: np.ndarray, min_cluster_size: int):
+    """HDBSCAN trên vector đã giảm chiều UMAP. Trả về (labels, clusterer); labels = -1 là điểm nhiễu.
+    clusterer fit với prediction_data=True để compare_models lấy nhãn mờ (all_points_membership_vectors)."""
+    import hdbscan
+    clusterer = hdbscan.HDBSCAN(min_cluster_size=min_cluster_size, prediction_data=True)
+    return clusterer.fit_predict(X_umap), clusterer
 
 
 def membership_from_centroids(X, labels, temperature: float) -> np.ndarray:
-    """K-means, Agglomerative: điểm thành viên mềm cho nhãn mờ. Softmax của độ tương đồng cosine tới các tâm cụm (dùng cho K-means, Agglomerative)."""
+    """Điểm thành viên mềm cho nhãn mờ (K-means, Agglomerative): softmax của độ tương đồng cosine tới các tâm cụm."""
     Xn = normalize(X)
     _, cents = centroids(Xn, labels)
     sims = np.asarray(Xn @ cents.T)

@@ -1,4 +1,5 @@
 """Gộp chuyên mục của các báo về một bộ chung, làm nhãn tham chiếu để tính NMI/ARI (không dùng để huấn luyện).
+Người phụ trách: Phát.
 
 Bảng ánh xạ: configs/category_mapping.csv (cột category, group); sửa bảng này để đổi cách gộp.
 Bài không có chuyên mục (GenK không ghi chuyên mục) hoặc chuyên mục không có trong bảng -> None (bị bỏ khi tính).

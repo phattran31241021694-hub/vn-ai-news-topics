@@ -1,8 +1,8 @@
-"""Tiền xử lý. Người phụ trách: A.
+"""Tiền xử lý. Người phụ trách: My.
 
 Chạy:   python -m src.preprocess
-Đầu vào: data/articles_raw.csv (hoặc bản nén data/articles_raw.csv.gz)
-Đầu ra:  data/articles_clean.csv   (mọi bước sau đọc file này)
+Đầu vào: data/articles_raw.csv.gz
+Đầu ra:  data/articles_clean.csv.gz   (mọi bước sau đọc file này)
          results/tables/preprocess_steps.csv   (số bài còn lại sau từng bước, dùng cho báo cáo)
 
 Các bước:
