@@ -2,7 +2,7 @@
 
     python -m src.measure_time      # khoảng 20 phút
 
-Đầu ra: results/tables/run_time.csv (từng lần đo), cột seconds trong comparison.csv.
+Đầu ra: results/tables/run_time.csv (từng lần đo), cột seconds trong comparison.csv, results/figures/run_time.png.
 agreement_ari: nhãn vừa chạy so với nhãn đã lưu (1 = giống hệt).
 """
 import time
@@ -14,7 +14,7 @@ from sklearn.metrics import adjusted_rand_score
 
 from src import clustering as C
 from src import topic_models as T
-from src.config import MODELS, REPRESENTATIONS, TABLES, load_config
+from src.config import FIGURES, MODELS, REPRESENTATIONS, TABLES, load_config
 from src.experiments import k_best
 from src.features import build_doc2vec, load_articles, load_representation
 
@@ -52,6 +52,39 @@ def add_seconds(comparison: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFrame:
         sec.reset_index(), on=["representation", "model"], how="left", validate="one_to_one")
 
 
+def plot_seconds(table: pd.DataFrame) -> None:
+    """Biểu đồ thời gian chạy, nhóm theo mô hình, màu theo cách biểu diễn."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    colors = {"TF-IDF hoặc Bag-of-Words": "#2a6fbb", "Doc2Vec": "#e08a1e", "SBERT": "#3a9d6e"}
+    legend_of = {"tfidf": "TF-IDF hoặc Bag-of-Words", "bow": "TF-IDF hoặc Bag-of-Words", "doc2vec": "Doc2Vec", "sbert": "SBERT"}
+    names = {"kmeans": "K-means", "agglomerative": "Agglomerative", "hdbscan": "HDBSCAN", "bertopic": "BERTopic",
+             "nmf": "NMF", "lda": "LDA", "lsi": "LSI", "hdp": "HDP"}
+    fig, ax = plt.subplots(figsize=(8, 5.6))
+    y, ticks = 0, []
+    for model, name in names.items():
+        rows = table[table["model"] == model]
+        for rep, sec in zip(rows["representation"], rows["seconds"].astype(float)):
+            ax.barh(y, sec, 0.82, color=colors[legend_of[rep]])
+            ax.text(sec + 0.6, y, f"{sec:.1f}".replace(".", ","), va="center", fontsize=9)
+            y += 1
+        ticks.append(y - (len(rows) + 1) / 2)
+        y += 0.7
+    ax.set_yticks(ticks, list(names.values()))
+    ax.invert_yaxis()
+    ax.set_xlim(right=table["seconds"].astype(float).max() * 1.12)
+    ax.set_xlabel("Thời gian chạy (giây)")
+    ax.xaxis.grid(True, color="#ddd")
+    ax.set_axisbelow(True)
+    ax.tick_params(left=False)
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.legend([plt.Rectangle((0, 0), 1, 1, color=c) for c in colors.values()], list(colors), loc="upper right", frameon=False)
+    fig.tight_layout()
+    fig.savefig(FIGURES / "run_time.png", dpi=200)
+    plt.close(fig)
+
+
 def main() -> None:
     cfg = load_config()
     texts = load_articles()["text_clean"].tolist()
@@ -84,6 +117,7 @@ def main() -> None:
     path = TABLES / "comparison.csv"
     table = add_seconds(pd.read_csv(path, encoding="utf-8-sig", dtype=str, keep_default_na=False), runs)
     table.to_csv(path, index=False, encoding="utf-8-sig")
+    plot_seconds(table)
     print("\n" + table[["representation", "model", "seconds"]].to_string(index=False))
 
 
