@@ -139,7 +139,7 @@ with tab_eval:
     seconds = (runs[runs["step"] == "model"].groupby(["representation", "model"])["seconds"].median()
                .rename("Giây").reset_index())
     seconds["Mô hình"] = seconds["representation"] + " · " + seconds["model"]
-    st.bar_chart(seconds, x="Mô hình", y="Giây", horizontal=True, sort="Giây")
+    st.bar_chart(seconds, x="Mô hình", y="Giây", horizontal=True, sort="Giây", height=520)
     st.caption(f"Trung vị 3 lần chạy, máy 4 nhân. Chưa gồm tạo vector: TF-IDF {prep['tfidf']:.0f} giây, "
                f"Doc2Vec {prep['doc2vec']:.0f} giây; SBERT chạy trên Colab nên không đo.")
 

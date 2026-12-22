@@ -38,7 +38,7 @@ configs/         config.yaml: mọi tham số; category_mapping.csv: gộp chuy�
 | --- | --- | --- |
 | My | Dữ liệu, tiền xử lý, biểu diễn | `src/crawl.py`, `src/preprocess.py`, `src/eda.py`, `src/features.py` (TF-IDF, Doc2Vec) |
 | Phát | Phân cụm, đánh giá | `src/clustering.py` (K-means, Agglomerative), `src/topic_models.py` (LDA, LSI, HDP, NMF), `src/evaluate.py`, `src/categories.py`, `src/experiments.py`, `src/select_k.py`, `src/compare_models.py` |
-| Trí | Học sâu và ứng dụng | `build_sbert` (`src/features.py`), `run_hdbscan` (`src/clustering.py`, chỉ trên SBERT), `run_bertopic` (`src/topic_models.py`), `app/streamlit_app.py` |
+| Trí | Học sâu và ứng dụng | `build_sbert` (`src/features.py`), `run_hdbscan` (`src/clustering.py`), `run_bertopic` (`src/topic_models.py`), `app/streamlit_app.py` |
 | Quân | Chủ đề và phân tích | `src/labeling.py`, `src/soft_labels.py`, `src/analysis.py`, `src/timeline.py` |
 
 Mỗi người chỉ sửa file của mình. Như vậy không ai ghi đè lên bài của người khác.
@@ -71,7 +71,7 @@ python run_pipeline.py --khong-gemini   # tên chủ đề tạm = 3 từ khóa 
 | 3. Vector hóa | `src/features.py` | `data/X_tfidf.npz`, `data/X_doc2vec.npy` |
 | 4. SBERT: chạy **một lần** trên Colab `python -m src.features --sbert` sau khi có `articles_clean.csv.gz`, chép `X_sbert.npy` vào `data/` | `src/features.py --sbert` | `data/X_sbert.npy` |
 | 5. Chọn số cụm k (tự động) và tham số HDBSCAN (trên SBERT) | `src/select_k.py` | `sweep_k.csv`, `k_best.json`, `hdbscan_params.csv`, `sweep_k.png` |
-| 6. So sánh và đánh giá mô hình (HDBSCAN chỉ trên SBERT) | `src/compare_models.py` | `comparison.csv`, `comparison_all_runs.csv`, mô hình trong `results/models/` |
+| 6. So sánh và đánh giá mô hình (HDBSCAN và BERTopic chạy trên cả 3 biểu diễn) | `src/compare_models.py` | `comparison.csv`, `comparison_all_runs.csv`, mô hình trong `results/models/` |
 | 7. Đặt tên chủ đề, word cloud, nhãn mờ | `src/labeling.py` | `topics.csv`, `topics_detail.md`, `doc_topics.csv`, hình |
 | 8. Theo thời gian, theo báo, đối chiếu 300 bài đã gán nhãn | `src/analysis.py` | `topic_trend.csv`, `source_chi2.csv`, `topic_by_label.csv`, hình |
 | 9. Nội dung theo quý | `src/timeline.py` | `timeline_quarter.csv`, `timeline.md`, `timeline_overall.png` |

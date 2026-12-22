@@ -66,7 +66,7 @@ def plot_sweep(df: pd.DataFrame) -> None:
 
 
 def hdbscan_params(ctx: Context) -> None:
-    """HDBSCAN (chỉ trên SBERT) không nhận k; tham số chính là min_cluster_size. UMAP giảm chiều một lần."""
+    """HDBSCAN không nhận k; chọn min_cluster_size trên SBERT, dùng chung cho mọi biểu diễn. UMAP giảm chiều một lần."""
     cfg = ctx.cfg
     ctx.rows = []   # bỏ các dòng sweep_k để hdbscan_params.csv chỉ chứa HDBSCAN
     X_umap = C.reduce_umap(ctx.dense["sbert"], cfg["models"]["umap"], ctx.seed)

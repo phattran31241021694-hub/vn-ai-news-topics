@@ -20,6 +20,12 @@ model,sbert,kmeans,3,5.263,1.0
 model,sbert,agglomerative,1,53.374,1.0
 model,sbert,agglomerative,2,51.661,1.0
 model,sbert,agglomerative,3,45.489,1.0
+model,tfidf,hdbscan,1,40.52,
+model,tfidf,hdbscan,2,22.34,
+model,tfidf,hdbscan,3,21.8,
+model,doc2vec,hdbscan,1,8.65,
+model,doc2vec,hdbscan,2,8.67,
+model,doc2vec,hdbscan,3,8.67,
 model,sbert,hdbscan,1,66.29,0.58
 model,sbert,hdbscan,2,9.499,0.58
 model,sbert,hdbscan,3,9.46,0.58
@@ -35,6 +41,12 @@ model,bow,hdp,3,41.183,0.366
 model,tfidf,nmf,1,28.723,1.0
 model,tfidf,nmf,2,28.916,1.0
 model,tfidf,nmf,3,29.686,1.0
+model,tfidf,bertopic,1,29.61,
+model,tfidf,bertopic,2,29.36,
+model,tfidf,bertopic,3,29.48,
+model,doc2vec,bertopic,1,18.73,
+model,doc2vec,bertopic,2,13.96,
+model,doc2vec,bertopic,3,14.02,
 model,sbert,bertopic,1,26.344,0.58
 model,sbert,bertopic,2,17.584,0.58
 model,sbert,bertopic,3,17.361,0.58

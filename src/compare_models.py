@@ -2,8 +2,8 @@
 
     python -m src.compare_models
 
-Mô hình: K-means, Agglomerative trên từng biểu diễn (TF-IDF, Doc2Vec, SBERT); HDBSCAN chỉ trên SBERT (sau UMAP);
-         LDA, LSI, HDP, NMF (mô hình chủ đề); BERTopic (trên SBERT).
+Mô hình: K-means, Agglomerative, HDBSCAN và BERTopic (hai mô hình sau giảm chiều bằng UMAP) trên từng biểu diễn
+         (TF-IDF, Doc2Vec, SBERT); LDA, LSI, HDP, NMF (mô hình chủ đề, chỉ nhận ma trận đếm từ hoặc TF-IDF).
 Cách chấm: xem src/experiments.py. K-means và LDA chạy 3 seed để báo độ ổn định.
 Đầu ra:  results/tables/comparison_all_runs.csv (mỗi lần chạy một dòng), comparison.csv (trung bình ± độ lệch)
          results/models/labels_<tên>.npy, doc_topic_<tên>.npy (điểm thành viên, cho nhãn mờ), top_words_<tên>.json
@@ -35,15 +35,16 @@ def clustering_models(ctx: Context, k: int) -> None:
         save_model(f"{rep}_agglomerative", lab, words, membership_from_centroids(D, lab, temp))
 
 
-def hdbscan_sbert(ctx: Context) -> None:
+def hdbscan_models(ctx: Context) -> None:
     import hdbscan
     cfg, seed = ctx.cfg, ctx.seed
-    print("\n[sbert] HDBSCAN")
-    X_umap = C.reduce_umap(ctx.dense["sbert"], cfg["models"]["umap"], seed)
-    lab, clusterer = C.run_hdbscan(X_umap, cfg["models"]["hdbscan"]["min_cluster_size"])
-    words = ctx.score("sbert", "hdbscan", int(lab.max() + 1), lab, seed=seed)
-    soft = hdbscan.all_points_membership_vectors(clusterer)
-    save_model("sbert_hdbscan", lab, words, soft / np.maximum(soft.sum(1, keepdims=True), 1e-12))
+    for rep, D in ctx.dense.items():
+        print(f"\n[{rep}] HDBSCAN")
+        X_umap = C.reduce_umap(D, cfg["models"]["umap"], seed)
+        lab, clusterer = C.run_hdbscan(X_umap, cfg["models"]["hdbscan"]["min_cluster_size"])
+        words = ctx.score(rep, "hdbscan", int(lab.max() + 1), lab, seed=seed)
+        soft = hdbscan.all_points_membership_vectors(clusterer)
+        save_model(f"{rep}_hdbscan", lab, words, soft / np.maximum(soft.sum(1, keepdims=True), 1e-12))
 
 
 def topic_models(ctx: Context, k: int) -> None:
@@ -65,20 +66,21 @@ def topic_models(ctx: Context, k: int) -> None:
     save_nmf(top, M, nmf_model)
 
 
-def bertopic(ctx: Context) -> None:
-    print("\n[BERTopic]")
-    top, lab, probs = T.run_bertopic(ctx.texts_clean, ctx.reps["sbert"], ctx.cfg, ctx.seed)
-    ctx.score("sbert", "bertopic", len(top), lab, top, seed=ctx.seed)
-    save_model("bertopic", lab, top, probs)
+def bertopic_models(ctx: Context) -> None:
+    for rep, D in ctx.dense.items():
+        print(f"\n[{rep}] BERTopic")
+        top, lab, probs = T.run_bertopic(ctx.texts_clean, D, ctx.cfg, ctx.seed)
+        ctx.score(rep, "bertopic", len(top), lab, top, seed=ctx.seed)
+        save_model(f"{rep}_bertopic", lab, top, probs)
 
 
 def main() -> None:
     cfg = load_config()
     ctx, k = Context(cfg), k_best(cfg)
     clustering_models(ctx, k)
-    hdbscan_sbert(ctx)
+    hdbscan_models(ctx)
     topic_models(ctx, k)
-    bertopic(ctx)
+    bertopic_models(ctx)
     summarize_runs(ctx.save_table("comparison_all_runs.csv"))
     coherence_ctfidf.main()    # thêm c_v_ctfidf, c_npmi_ctfidf vào comparison.csv
     reference_labels.main()    # thêm nmi_300, ari_300, ami_300

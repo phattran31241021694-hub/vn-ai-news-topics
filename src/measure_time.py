@@ -1,6 +1,6 @@
 """Đo thời gian chạy từng mô hình: trung vị N_RUNS lần, từ lúc có vector đến lúc có nhãn.
 
-    python -m src.measure_time      # khoảng 15 phút
+    python -m src.measure_time      # khoảng 20 phút
 
 Đầu ra: results/tables/run_time.csv (từng lần đo), cột seconds trong comparison.csv.
 agreement_ari: nhãn vừa chạy so với nhãn đã lưu (1 = giống hệt).
@@ -29,13 +29,13 @@ def models(cfg: dict, k: int, reps: dict, texts: list[str], dictionary, corpus, 
         out[rep, "kmeans"] = f"{rep}_kmeans", lambda X=X: C.run_kmeans(X, k, seed)
         out[rep, "agglomerative"] = f"{rep}_agglomerative", lambda X=X: C.cut_tree(
             C.agglomerative_tree(C.dense(X, seed), m["agglomerative"]["linkage"]), k)
-    out["sbert", "hdbscan"] = "sbert_hdbscan", lambda: C.run_hdbscan(
-        C.reduce_umap(reps["sbert"], m["umap"], seed), m["hdbscan"]["min_cluster_size"])[0]
+        out[rep, "hdbscan"] = f"{rep}_hdbscan", lambda X=X: C.run_hdbscan(
+            C.reduce_umap(C.dense(X, seed), m["umap"], seed), m["hdbscan"]["min_cluster_size"])[0]
+        out[rep, "bertopic"] = f"{rep}_bertopic", lambda X=X: T.run_bertopic(texts, C.dense(X, seed), cfg, seed)[1]
     out["bow", "lda"] = "lda", lambda: T.run_lda(dictionary, corpus, k, seed)[1].argmax(1)
     out["tfidf", "lsi"] = "lsi", lambda: T.run_lsi(dictionary, corpus, k, seed)[1].argmax(1)
     out["bow", "hdp"] = "hdp", lambda: T.run_hdp(dictionary, corpus, seed)[1].argmax(1)
     out["tfidf", "nmf"] = "nmf", lambda: T.run_nmf(reps["tfidf"], feature_names, k, seed)[1].argmax(1)
-    out["sbert", "bertopic"] = "bertopic", lambda: T.run_bertopic(texts, reps["sbert"], cfg, seed)[1]
     return out
 
 

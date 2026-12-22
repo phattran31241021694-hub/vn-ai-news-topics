@@ -66,7 +66,8 @@ def run_nmf(X_tfidf, feature_names, k: int, seed: int):
 
 
 def run_bertopic(texts: list[str], embeddings: np.ndarray, cfg: dict, seed: int):
-    """BERTopic trên vector SBERT có sẵn. texts = text_clean (đã tách từ) để từ khóa là từ đơn có trong từ điển.
+    """BERTopic trên vector có sẵn (SBERT, Doc2Vec hoặc TF-IDF đã rút gọn bằng dense).
+    texts = text_clean (đã tách từ) để từ khóa là từ đơn có trong từ điển.
     Trả về (top_words, labels, probs): labels = -1 là nhiễu, probs N x K mỗi hàng tổng = 1 (cho nhãn mờ)."""
     from bertopic import BERTopic
     from hdbscan import HDBSCAN

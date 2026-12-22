@@ -2,8 +2,8 @@
 
 Quy ước: mọi hàm nhận X (N x d, đã chuẩn hóa L2) và trả về mảng nhãn độ dài N. HDBSCAN trả -1 cho điểm nhiễu.
 
-TF-IDF có ~100 nghìn chiều nên Agglomerative nhận bản rút gọn dense(X) (LSA 200 chiều,
-chuẩn hóa lại L2) để chạy được; K-means chạy thẳng trên ma trận thưa. HDBSCAN chỉ chạy trên SBERT (đã giảm chiều UMAP).
+TF-IDF có ~100 nghìn chiều nên Agglomerative và HDBSCAN nhận bản rút gọn dense(X) (LSA 200 chiều,
+chuẩn hóa lại L2) để chạy được; K-means chạy thẳng trên ma trận thưa. HDBSCAN chạy trên vector đã giảm chiều bằng UMAP.
 """
 import numpy as np
 from scipy import sparse
