@@ -51,11 +51,11 @@ Các hoạt động, cuộc thi và hợp tác quốc tế nhằm thúc đẩy �
 - **Việt Nam tổ chức Tuần lễ Số Quốc tế 2026, thúc đẩy hợp tác về AI**
   Tuần lễ Số Quốc tế Việt Nam 2026 diễn ra từ ngày 28 đến 30/10 tại Quảng Ninh, quy tụ khoảng 500 đại biểu từ gần 30 quốc gia, tập trung vào hợp tác và quản trị AI.
 
-## 3. So sánh ChatGPT và Google
+## 3. Chatbot và công cụ tìm kiếm
 
 *1797 bài (chủ đề chính), tỷ trọng 10.6%*
 
-Đánh giá khả năng tìm kiếm và trả lời thông tin giữa ChatGPT của OpenAI và Google.
+ChatGPT, Gemini và các chatbot khác: tính năng, cách dùng, cạnh tranh với công cụ tìm kiếm.
 
 **Từ khóa:** chatgpt, google, openai, chatbot, mô hình, câu, công cụ, trả lời, tìm kiếm, thông tin
 
@@ -68,11 +68,11 @@ Các hoạt động, cuộc thi và hợp tác quốc tế nhằm thúc đẩy �
 - **5 mẹo nhỏ giúp tối ưu hóa câu trả lời từ ChatGPT**
   ChatGPT và các chatbot AI có khả năng đáp ứng yêu cầu của người dùng theo mức độ khác nhau tùy thuộc cách diễn đạt câu hỏi.
 
-## 4. Robot hình người Trung Quốc
+## 4. Robot và tự động hóa
 
 *1289 bài (chủ đề chính), tỷ trọng 6.9%*
 
-Các robot hình người của Trung Quốc đạt tốc độ kỷ lục và hoạt động trong nhà máy.
+Robot hình người, robot công nghiệp và robot dịch vụ: trình diễn, sản xuất và ứng dụng thực tế.
 
 **Từ khóa:** robot, robot hình, trung quốc, sản xuất, con người, di chuyển, nhà máy, công nghiệp, hàng, hoạt động
 
@@ -153,11 +153,11 @@ Trí tuệ nhân tạo đang thay đổi thị trường lao động, tạo ra x
 - **IBM muốn ngừng tuyển dụng vì AI làm hết việc**
   Thông báo của IBM đưa ra trong bối cảnh những nhân sự khối văn phòng đang trở nên dư thừa trước sự tiến bộ của trí thông minh nhân tạo (AI).
 
-## 9. Mâu thuẫn Elon Musk và OpenAI
+## 9. OpenAI và nhân sự ngành AI
 
 *719 bài (chủ đề chính), tỷ trọng 6.0%*
 
-Các tranh chấp pháp lý và cáo buộc qua lại giữa Elon Musk và ban lãnh đạo OpenAI.
+Chuyện nội bộ OpenAI, Sam Altman, Elon Musk và biến động nhân sự, kiện tụng giữa các công ty AI.
 
 **Từ khóa:** openai, altman, musk, sam altman, elon musk, sáng lập, microsoft, kiện, nhân viên, ceo
 

@@ -26,7 +26,12 @@ soft_labels:
   kmeans_temperature: 0.05
 
 labeling:
-  final_model: nmf          # mô hình dùng để đặt tên, nhãn mờ, phân tích và app (C_v cao nhất ở bảng so sánh)
+  final_model: nmf          # mô hình dùng để đặt tên, nhãn mờ, phân tích và app (gán được mọi bài, 15 chủ đề dễ đọc, có sẵn điểm cho nhãn mờ)
+  # Tên sửa tay, dùng thay tên Gemini; chạy lại NMF thì kiểm tra lại số chủ đề
+  names:
+    3: {name: "Chatbot và công cụ tìm kiếm", description: "ChatGPT, Gemini và các chatbot khác: tính năng, cách dùng, cạnh tranh với công cụ tìm kiếm."}
+    4: {name: "Robot và tự động hóa", description: "Robot hình người, robot công nghiệp và robot dịch vụ: trình diễn, sản xuất và ứng dụng thực tế."}
+    9: {name: "OpenAI và nhân sự ngành AI", description: "Chuyện nội bộ OpenAI, Sam Altman, Elon Musk và biến động nhân sự, kiện tụng giữa các công ty AI."}
   top_n_words: 10
   n_representative_docs: 3  # số bài tiêu biểu (điểm thành viên cao nhất) gửi Gemini và ghi trong topics_detail.md
   n_docs_for_entities: 100  # số bài điểm cao nhất mỗi chủ đề dùng để đếm danh từ riêng

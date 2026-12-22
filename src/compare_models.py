@@ -12,6 +12,7 @@ Cách chấm: xem src/experiments.py. K-means và LDA chạy 3 seed để báo �
 import numpy as np
 
 from src import clustering as C
+from src import coherence_ctfidf, reference_labels
 from src.clustering import membership_from_centroids
 from src import topic_models as T
 from src.config import load_config
@@ -79,6 +80,8 @@ def main() -> None:
     topic_models(ctx, k)
     bertopic(ctx)
     summarize_runs(ctx.save_table("comparison_all_runs.csv"))
+    coherence_ctfidf.main()    # thêm c_v_ctfidf, c_npmi_ctfidf vào comparison.csv
+    reference_labels.main()    # thêm nmi_300, ari_300, ami_300
 
 
 if __name__ == "__main__":

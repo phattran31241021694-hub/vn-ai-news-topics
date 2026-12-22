@@ -8,7 +8,8 @@ Cách chấm (giống nhau cho mọi mô hình, hàm trong src/evaluate.py):
     vì Agglomerative/HDBSCAN chạy trên đó) -> chỉ so được giữa các mô hình cùng biểu diễn.
     Mô hình chủ đề (LDA, LSI, HDP, NMF) lấy chủ đề chính của mỗi bài làm nhãn, chấm trong không gian TF-IDF (LSA).
   - c_v, c_npmi: coherence của 10 từ đứng đầu mỗi chủ đề/cụm (cụm: lấy bằng c-TF-IDF), cùng từ điển,
-    cùng tập văn bản -> so được giữa MỌI mô hình.
+    cùng tập văn bản. Mô hình chủ đề lấy từ khóa từ trọng số riêng nên không so trực tiếp với mô hình phân cụm;
+    muốn so mọi mô hình thì dùng c_v_ctfidf, c_npmi_ctfidf (src/coherence_ctfidf.py).
   - nmi, ari: độ khớp với chuyên mục có sẵn của báo (gộp bằng configs/category_mapping.csv, src/categories.py),
     chỉ trên bài có chuyên mục (VTV, VnExpress; GenK không ghi chuyên mục), bỏ điểm nhiễu.
 """

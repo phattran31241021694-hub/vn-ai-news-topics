@@ -3,8 +3,7 @@
     python run_pipeline.py                 # chạy mọi bước rồi mở app
     python run_pipeline.py --khong-gemini  # tên chủ đề tạm = 3 từ khóa đầu, không tóm tắt theo quý
 
-Trước khi chạy cần có data/X_sbert.npy (tính một lần trên Colab, xem README).
-Lưu ý: chạy lại sẽ GHI ĐÈ kết quả có sẵn trong results/. Chỉ muốn xem kết quả thì chạy thẳng app.
+Trước khi chạy cần có data/articles_raw.csv.gz và data/X_sbert.npy (tính một lần trên Colab, xem README).
 Cào dữ liệu chạy riêng: python -m src.crawl
 
 Thứ tự (mỗi bước là một file trong src/, chạy được riêng bằng python -m src.<tên>):
@@ -41,12 +40,6 @@ def main() -> None:
     p = argparse.ArgumentParser(description="Chạy cả đồ án")
     p.add_argument("--khong-gemini", action="store_true", help="không gọi Gemini")
     gemini = ["--no-gemini"] if p.parse_args().khong_gemini else []
-    if not gemini:
-        from dotenv import load_dotenv
-        load_dotenv(ROOT / ".env")
-        if not os.getenv("GEMINI_API_KEY"):
-            print("Không thấy GEMINI_API_KEY trong .env: chạy như --khong-gemini (tên chủ đề = 3 từ khóa đầu).")
-            gemini = ["--no-gemini"]
     sys.stdout.reconfigure(encoding="utf-8")
     t0 = time.time()
     step("1. Tiền xử lý", "preprocess")

@@ -7,7 +7,8 @@
   - từ khóa c-TF-IDF (gộp các bài có chủ đề chính là nó thành một văn bản), dùng cho tên và word cloud;
   - danh từ riêng hay gặp (underthesea.pos_tag trên tiêu đề các bài điểm cao nhất);
   - các bài tiêu biểu (điểm thành viên cao nhất), kèm sapo gốc;
-  - tên và mô tả do Gemini viết từ ba thứ trên (temperature 0).
+  - tên và mô tả do Gemini viết từ ba thứ trên (temperature 0); chủ đề có trong labeling.names (config.yaml)
+    thì dùng tên sửa tay ở đó.
 
 Đầu ra (app và các bước sau đọc):
   results/tables/topics.csv          topic, name, description, n_docs, share, top_words, entities, bài tiêu biểu
@@ -139,7 +140,9 @@ def run(cfg: dict, use_gemini: bool = True) -> None:
         entities = top_entities(df["title"].iloc[top_idx].tolist())
         rep = top_idx[:lc["n_representative_docs"]]
         titles = df["title"].iloc[rep].tolist()
-        if use_gemini:
+        if t in (lc.get("names") or {}):
+            info = lc["names"][t]
+        elif use_gemini:
             info = name_with_gemini(words, entities, titles, cfg)
         else:
             info = {"name": " / ".join(w.replace("_", " ") for w in words[:3]), "description": ""}

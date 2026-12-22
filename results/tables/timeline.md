@@ -2,15 +2,15 @@
 
 ## 2023Q1 (654 bài)
 
-**Chủ đề nổi bật:** So sánh ChatGPT và Google (32.8%); AI sáng tạo hình ảnh và deepfake (10.6%); AI và thị trường lao động (9.3%)
+**Chủ đề nổi bật:** Chatbot và công cụ tìm kiếm (32.8%); AI sáng tạo hình ảnh và deepfake (10.6%); AI và thị trường lao động (9.3%)
 
 **Tóm tắt:** Trong quý này, các bài báo chủ yếu nói về khả năng và sức ảnh hưởng của các công cụ trí tuệ nhân tạo (AI) như ChatGPT trong việc trả lời câu hỏi, tìm kiếm, sáng tạo hình ảnh, cùng với tác động của chúng đến việc làm và khả năng thay thế con người.
 
 **Bài tiêu biểu:**
 
-- **" Bạn nghĩ gì về Elon Musk? ": Bất ngờ với câu trả lời ' cười ra nước mắt ' của chatbot AI thông minh nhất thế giới** _(So sánh ChatGPT và Google)_
+- **" Bạn nghĩ gì về Elon Musk? ": Bất ngờ với câu trả lời ' cười ra nước mắt ' của chatbot AI thông minh nhất thế giới** _(Chatbot và công cụ tìm kiếm)_
   Không chỉ ' đa tài ' nhờ với hiểu biết sâu rộng trên nhiều lĩnh vực khác nhau, ChatGPT cũng tỏ ra cực kỳ thú vị với những câu trả lời ' cười ra nước mắt '
-- **So sánh Google và ChatGPT, đâu là ứng dụng tìm kiếm tốt nhất hiện nay?** _(So sánh ChatGPT và Google)_
+- **So sánh Google và ChatGPT, đâu là ứng dụng tìm kiếm tốt nhất hiện nay?** _(Chatbot và công cụ tìm kiếm)_
   Một trận chiến lớn đang diễn ra trong giới công nghệ, đó là trận chiến giữa hai gã khổng lồ Google và Microsoft.
 - **AI vẽ lại game Diablo thành bộ phim ma thuật giả tưởng của thập niên 80: Sống động không ngờ** _(AI sáng tạo hình ảnh và deepfake)_
   Sức mạnh của trí tuệ nhân tạo tái dựng thành công Diablo dưới dạng một bộ phim của những thập kỷ trước, với một phong cách không thể nhầm lẫn.
@@ -23,15 +23,15 @@
 
 ## 2023Q2 (553 bài)
 
-**Chủ đề nổi bật:** So sánh ChatGPT và Google (17.9%); AI sáng tạo hình ảnh và deepfake (12.2%); AI trong y tế (9.4%)
+**Chủ đề nổi bật:** Chatbot và công cụ tìm kiếm (17.9%); AI sáng tạo hình ảnh và deepfake (12.2%); AI trong y tế (9.4%)
 
 **Tóm tắt:** Trong quý này, các bài báo chủ yếu phản ánh về việc tích hợp tính năng AI vào công cụ tìm kiếm, tình trạng sụt giảm lượng người dùng chatbot AI, nạn deepfake khiêu dâm gây hệ lụy xấu, cùng với những ứng dụng của trí tuệ nhân tạo trong y học như chống siêu vi khuẩn, ung thư vú và hỗ trợ phẫu thuật.
 
 **Bài tiêu biểu:**
 
-- **Google dự định thêm tính năng AI đàm thoại vào công cụ tìm kiếm** _(So sánh ChatGPT và Google)_
+- **Google dự định thêm tính năng AI đàm thoại vào công cụ tìm kiếm** _(Chatbot và công cụ tìm kiếm)_
   Hãng công nghệ Google dự định bổ sung tính năng đàm thoại dựa trên trí tuệ nhân tạo (AI) vào công cụ tìm kiếm của công ty.
-- **ChatGPT hết ' hot '** _(So sánh ChatGPT và Google)_
+- **ChatGPT hết ' hot '** _(Chatbot và công cụ tìm kiếm)_
   Theo khảo sát của Morgan Stanley, các chatbot AI như ChatGPT hay Google Bard đang có tỷ lệ người sử dụng thấp đáng ngạc nhiên.
 - **Bất lực vì deepfake khiêu dâm** _(AI sáng tạo hình ảnh và deepfake)_
   Cuộc sống của nhiều người trở thành ác mộng khi các công cụ AI có thể nhanh chóng ghép mặt họ vào video khiêu dâm deepfake.
@@ -44,15 +44,15 @@
 
 ## 2023Q3 (501 bài)
 
-**Chủ đề nổi bật:** So sánh ChatGPT và Google (14.1%); Thúc đẩy trí tuệ nhân tạo Việt Nam (13.1%); AI sáng tạo hình ảnh và deepfake (10.9%)
+**Chủ đề nổi bật:** Chatbot và công cụ tìm kiếm (14.1%); Thúc đẩy trí tuệ nhân tạo Việt Nam (13.1%); AI sáng tạo hình ảnh và deepfake (10.9%)
 
 **Tóm tắt:** Quý này báo chí chủ yếu xoay quanh các chủ đề về sự phát triển, cập nhật tính năng mới và mức độ quan tâm của người dùng đối với các công cụ trí tuệ nhân tạo như ChatGPT hay Bard của Google. Bên cạnh đó, các bài viết cũng đề cập đến các quy định quản lý nội dung do AI tạo ra và sự kiện Ngày hội Trí tuệ nhân tạo Việt Nam (AI4VN).
 
 **Bài tiêu biểu:**
 
-- **Chatbot AI Bard của Google sắp được cập nhật nhiều tính năng mới** _(So sánh ChatGPT và Google)_
+- **Chatbot AI Bard của Google sắp được cập nhật nhiều tính năng mới** _(Chatbot và công cụ tìm kiếm)_
   Google thông báo chatbot Bard sẽ có khả năng xác minh tính chính xác của câu trả lời và phân tích dữ liệu nhằm cạnh tranh với các đối thủ trong cuộc đua trí tuệ nhân tạo.
-- **ChatGPT đã hụt hơi, bong bóng AI có vỡ?** _(So sánh ChatGPT và Google)_
+- **ChatGPT đã hụt hơi, bong bóng AI có vỡ?** _(Chatbot và công cụ tìm kiếm)_
   Dữ liệu mới nhất từ ​ ​ Similarweb cho thấy sự phấn khích ban đầu của người dùng đối với ChatGPT đang bắt đầu giảm dần.
 - **Chuyên gia sẽ cập nhật chỉ số sẵn sàng AI toàn cầu tại AI4VN** _(Thúc đẩy trí tuệ nhân tạo Việt Nam)_
   TP HCM Ông Pablo Fuentes Nettel, chuyên gia từ Oxford Insights sẽ trình bày tham luận đầu tiên tại AI Summit, cập nhật " Chỉ số sẵn sàng AI của chính phủ ", ngày 22/9.
@@ -65,19 +65,19 @@
 
 ## 2023Q4 (630 bài)
 
-**Chủ đề nổi bật:** Mâu thuẫn Elon Musk và OpenAI (12.8%); So sánh ChatGPT và Google (11.8%); Thúc đẩy trí tuệ nhân tạo Việt Nam (9.7%)
+**Chủ đề nổi bật:** OpenAI và nhân sự ngành AI (12.8%); Chatbot và công cụ tìm kiếm (11.8%); Thúc đẩy trí tuệ nhân tạo Việt Nam (9.7%)
 
 **Tóm tắt:** Quý này báo chí chủ yếu đưa tin về các diễn biến xoay quanh việc Sam Altman đàm phán quay lại điều hành OpenAI và việc công ty này cho phép người dùng tự xây dựng chatbot AI. Bên cạnh đó, các bài viết cũng đề cập đến phản ứng của Google Bard, sự kiện FPT mời các chuyên gia AI đến Việt Nam và định hướng phát triển AI của Bộ trưởng Bộ Thông tin và Truyền thông.
 
 **Bài tiêu biểu:**
 
-- **Sam Altman đàm phán lần hai với OpenAI** _(Mâu thuẫn Elon Musk và OpenAI)_
+- **Sam Altman đàm phán lần hai với OpenAI** _(OpenAI và nhân sự ngành AI)_
   Sam Altman, cựu CEO OpenAI, đang đàm phán với hội đồng quản trị để quay lại điều hành công ty cũ sau khi gần như toàn bộ nhân viên đòi nghỉ việc.
-- **CEO Microsoft cho rằng Altman vẫn có thể quay về OpenAI** _(Mâu thuẫn Elon Musk và OpenAI)_
+- **CEO Microsoft cho rằng Altman vẫn có thể quay về OpenAI** _(OpenAI và nhân sự ngành AI)_
   CEO Microsoft Satya Nadella không phủ nhận khả năng Sam Altman quay trở lại OpenAI và ông sẽ đón nhận cả hai lựa chọn.
-- **OpenAI cho phép người dùng tự xây dựng chatbot AI theo nhu cầu** _(So sánh ChatGPT và Google)_
+- **OpenAI cho phép người dùng tự xây dựng chatbot AI theo nhu cầu** _(Chatbot và công cụ tìm kiếm)_
   OpenAI thông báo sẽ cho phép cá nhân hóa ứng dụng chatbot AI và sẽ mở cửa hàng ứng dụng để người dùng kiếm tiền từ GPT dựa trên số lượng sử dụng.
-- **Google Bard ' sợ ' siêu AI của Musk** _(So sánh ChatGPT và Google)_
+- **Google Bard ' sợ ' siêu AI của Musk** _(Chatbot và công cụ tìm kiếm)_
   AI Bard của Google nói sợ Grok, còn ChatGPT và Microsoft Bing có câu trả lời khôn khéo hơn.
 - **FPT mời loạt chuyên gia AI đến Việt Nam** _(Thúc đẩy trí tuệ nhân tạo Việt Nam)_
   Tập đoàn FPT cho biết sự kiện Techday 2023 sẽ có sự tham dự của nhiều chuyên gia công nghệ hàng đầu, trong đó có một số lãnh đạo về AI trên toàn cầu.
@@ -86,15 +86,15 @@
 
 ## 2024Q1 (662 bài)
 
-**Chủ đề nổi bật:** So sánh ChatGPT và Google (12.1%); Tính năng AI trên điện thoại (11.8%); AI sáng tạo hình ảnh và deepfake (11.0%)
+**Chủ đề nổi bật:** Chatbot và công cụ tìm kiếm (12.1%); Tính năng AI trên điện thoại (11.8%); AI sáng tạo hình ảnh và deepfake (11.0%)
 
 **Tóm tắt:** Quý này báo chí chủ yếu nói về các bước tiến của OpenAI với các mô hình và tính năng mới như GPT-4.5 Turbo và tính năng ghi nhớ, cùng việc Samsung mang trải nghiệm Galaxy AI lên các thiết bị. Bên cạnh đó, công nghệ trí tuệ nhân tạo còn được ứng dụng để trải nghiệm trên iPhone, tái hiện các nhân vật lịch sử và hỗ trợ người dùng làm phim.
 
 **Bài tiêu biểu:**
 
-- **OpenAI để lộ GPT-4. 5 Turbo: Nhiều điểm vượt trội so với GPT-4** _(So sánh ChatGPT và Google)_
+- **OpenAI để lộ GPT-4. 5 Turbo: Nhiều điểm vượt trội so với GPT-4** _(Chatbot và công cụ tìm kiếm)_
   Trước khi ra mắt GPT-5, OpenAI sẽ tung ra mô hình GPT-4. 5 Turbo như một bước đệm.
-- **ChatGPT bắt đầu có ' ký ức '** _(So sánh ChatGPT và Google)_
+- **ChatGPT bắt đầu có ' ký ức '** _(Chatbot và công cụ tìm kiếm)_
   OpenAI cho biết đang thử nghiệm tính năng cho phép ChatGPT ghi nhớ nội dung người dùng thảo luận riêng với chatbot để câu trả lời cá nhân hóa hơn.
 - **Dùng thử Galaxy AI trên iPhone và cái kết...** _(Tính năng AI trên điện thoại)_
   Ứng dụng " Try Galaxy " cung cấp bản demo một số tính năng Galaxy AI ngay trên iPhone của bạn.
@@ -107,15 +107,15 @@
 
 ## 2024Q2 (719 bài)
 
-**Chủ đề nổi bật:** So sánh ChatGPT và Google (12.1%); Tính năng AI trên điện thoại (11.1%); AI sáng tạo hình ảnh và deepfake (9.9%)
+**Chủ đề nổi bật:** Chatbot và công cụ tìm kiếm (12.1%); Tính năng AI trên điện thoại (11.1%); AI sáng tạo hình ảnh và deepfake (9.9%)
 
 **Tóm tắt:** Quý này báo chí chủ yếu nói về việc phổ cập và mở rộng các tính năng trí tuệ nhân tạo (AI) trên nhiều thiết bị và nền tảng công nghệ khác nhau như ChatGPT, smartphone, cùng với những vấn đề tiêu cực liên quan đến vấn nạn deepfake và giả giọng AI nhắm vào người nổi tiếng.
 
 **Bài tiêu biểu:**
 
-- **Phổ cập AI tới mọi nhà: ChatGPT có thể sử dụng mà không cần tài khoản từ ngày hôm nay** _(So sánh ChatGPT và Google)_
+- **Phổ cập AI tới mọi nhà: ChatGPT có thể sử dụng mà không cần tài khoản từ ngày hôm nay** _(Chatbot và công cụ tìm kiếm)_
   Đương nhiên, phiên bản miễn phí của ChatGPT sẽ đi kèm với những giới hạn.
-- **Điều Google lo sợ sắp xảy ra, OpenAI đang phát triển công cụ tìm kiếm tích hợp ChatGPT** _(So sánh ChatGPT và Google)_
+- **Điều Google lo sợ sắp xảy ra, OpenAI đang phát triển công cụ tìm kiếm tích hợp ChatGPT** _(Chatbot và công cụ tìm kiếm)_
   Đây sẽ là cú đánh trực diện vào lĩnh vực mà Google đang thống trị - tìm kiếm web.
 - **Sau Galaxy S23, đây là những smartphone Samsung đời cũ tiếp theo sắp được cập nhật Galaxy AI** _(Tính năng AI trên điện thoại)_
   Người dùng các thiết bị Galaxy đời cũ sẽ bắt đầu được " lên đời " Galaxy AI trong một bản cập nhật phần mềm One UI sắp tới.
@@ -128,7 +128,7 @@
 
 ## 2024Q3 (670 bài)
 
-**Chủ đề nổi bật:** Thúc đẩy trí tuệ nhân tạo Việt Nam (12.9%); Tính năng AI trên điện thoại (10.2%); So sánh ChatGPT và Google (8.9%)
+**Chủ đề nổi bật:** Thúc đẩy trí tuệ nhân tạo Việt Nam (12.9%); Tính năng AI trên điện thoại (10.2%); Chatbot và công cụ tìm kiếm (8.9%)
 
 **Tóm tắt:** Quý này báo chí chủ yếu đưa tin về sự kiện Ngày hội trí tuệ nhân tạo Việt Nam (AI4VN) 2024 với chủ đề về trí tuệ nhân tạo tạo sinh, các bước đi mới của Samsung trong việc phổ cập Galaxy AI, cùng sự kiện OpenAI ra mắt công cụ tìm kiếm SearchGPT cạnh tranh với Google Search.
 
@@ -142,14 +142,14 @@
   Một nỗ lực mới của Samsung trong việc phổ cập Galaxy AI tới nhiều người dùng hơn nữa.
 - **Samsung đưa tính năng Galaxy AI được ưa chuộng nhất xuống dòng Galaxy A tầm trung** _(Tính năng AI trên điện thoại)_
   Galaxy A34, A35, A54, A55 sẽ là các dòng máy đầu tiên được nâng cấp tính năng này.
-- **OpenAI đánh thẳng mảng chủ lực của Google, cổ phiếu Alphabet lập tức giảm 3% trong một phiên** _(So sánh ChatGPT và Google)_
+- **OpenAI đánh thẳng mảng chủ lực của Google, cổ phiếu Alphabet lập tức giảm 3% trong một phiên** _(Chatbot và công cụ tìm kiếm)_
   OpenAI vừa tuyên bố bước chân vào lĩnh vực công cụ tìm kiếm và gọi nó là SearchGPT.
-- **Trải nghiệm sớm SearchGPT: 5 điểm khác biệt của công cụ tìm kiếm AI từ ' cha đẻ ' ChatGPT so với Google Search** _(So sánh ChatGPT và Google)_
+- **Trải nghiệm sớm SearchGPT: 5 điểm khác biệt của công cụ tìm kiếm AI từ ' cha đẻ ' ChatGPT so với Google Search** _(Chatbot và công cụ tìm kiếm)_
   Sau nhiều tháng đồn đoán, OpenAI cuối cùng đã công bố rằng họ sẽ đưa một công cụ tìm kiếm vào ChatGPT. Dưới đây là một trong số những đánh giá ban đầu của biên tập viên trang tin công nghệ CNET về SearchGPT, so với trải nghiệm tìm kiếm quen thuộc trên Google Search.
 
 ## 2024Q4 (806 bài)
 
-**Chủ đề nổi bật:** Thúc đẩy trí tuệ nhân tạo Việt Nam (14.5%); So sánh ChatGPT và Google (9.1%); Tính năng AI trên điện thoại (8.9%)
+**Chủ đề nổi bật:** Thúc đẩy trí tuệ nhân tạo Việt Nam (14.5%); Chatbot và công cụ tìm kiếm (9.1%); Tính năng AI trên điện thoại (8.9%)
 
 **Tóm tắt:** Trong quý này, các bài báo chủ yếu nói về vai trò của trí tuệ nhân tạo trong việc vận hành thành phố, làm công nghệ cốt lõi tại sự kiện số quốc tế, cũng như sự phát triển của các công cụ tìm kiếm và tính năng AI trên thiết bị di động.
 
@@ -159,9 +159,9 @@
   Trí tuệ nhân tạo (AI) được xem là công nghệ nền tảng quan trọng nhất dẫn dắt hoạt động chuyển đổi số trong các ngành, các lĩnh vực, các tổ chức, và đã và đang trở thành động lực thúc đẩy phát triển kinh tế của nhiều quốc gia.
 - **Tuần lễ số quốc tế Việt Nam 2024: Trí tuệ nhân tạo là công nghệ cốt lõi** _(Thúc đẩy trí tuệ nhân tạo Việt Nam)_
   Ngày 19/11, lễ khai mạc Tuần lễ số quốc tế Việt Nam 2024 đã diễn ra tại TP Hạ Long, Quảng Ninh với sự tham gia của đông đảo đại biểu trong nước và quốc tế.
-- **OpenAI biến ChatGPT trở thành công cụ tìm kiếm AI** _(So sánh ChatGPT và Google)_
+- **OpenAI biến ChatGPT trở thành công cụ tìm kiếm AI** _(Chatbot và công cụ tìm kiếm)_
   ChatGPT đã được tích hợp thêm tính năng mới, trở thành một công cụ tìm kiếm với sự hỗ trợ từ AI, có khả năng cạnh tranh với Google và Bing.
-- **ChatGPT Search ra mắt, Google sắp hết thời?** _(So sánh ChatGPT và Google)_
+- **ChatGPT Search ra mắt, Google sắp hết thời?** _(Chatbot và công cụ tìm kiếm)_
   Tính năng tìm kiếm mới cho phép ChatGPT cập nhật các thông tin như thời tiết, chứng khoán, thể thao một cách tức thời.
 - **Chỉ hơn 3% người dùng iPhone đánh giá cao trợ lý ảo Siri tích hợp AI** _(Tính năng AI trên điện thoại)_
   Phần đông người dùng dường như không quá ấn tượng với các tính năng AI mới trên iPhone.
@@ -170,7 +170,7 @@
 
 ## 2025Q1 (1070 bài)
 
-**Chủ đề nổi bật:** Chip AI Mỹ Trung (11.9%); So sánh ChatGPT và Google (11.2%); AI trong y tế (8.3%)
+**Chủ đề nổi bật:** Chip AI Mỹ Trung (11.9%); Chatbot và công cụ tìm kiếm (11.2%); AI trong y tế (8.3%)
 
 **Tóm tắt:** Quý này báo chí chủ yếu nói về các cuộc gặp gỡ cấp cao liên quan đến công ty AI Trung Quốc DeepSeek, các bản cập nhật tính năng mới của Google và ChatGPT, cùng với ứng dụng của trí tuệ nhân tạo trong việc giải mã bệnh tật và phát hiện sớm ung thư tiêu hóa.
 
@@ -180,9 +180,9 @@
   Tổng thống Mỹ Donald Trump được cho đã gặp CEO Nvidia để bàn về DeepSeek, công ty AI Trung Quốc gây chú ý với các mô hình chi phí thấp.
 - **Tổng thống Trump gặp CEO Nvidia " bàn về DeepSeek "** _(Chip AI Mỹ Trung)_
   Tổng thống Mỹ Donald Trump được cho là đã có cuộc gặp với CEO Nvidia để thảo luận về DeepSeek - công ty Trung Quốc với mô hình AI " gây chấn động " giới công nghệ toàn cầu.
-- **Google nâng cấp công cụ tìm kiếm bằng AI, hữu ích hơn trong trả lời câu hỏi toán học và lập trình** _(So sánh ChatGPT và Google)_
+- **Google nâng cấp công cụ tìm kiếm bằng AI, hữu ích hơn trong trả lời câu hỏi toán học và lập trình** _(Chatbot và công cụ tìm kiếm)_
   Tất cả kết quả do AI Mode trả về sẽ đều do AI tạo sinh.
-- **Người dùng có thể tìm kiếm bằng ChatGPT không cần tài khoản** _(So sánh ChatGPT và Google)_
+- **Người dùng có thể tìm kiếm bằng ChatGPT không cần tài khoản** _(Chatbot và công cụ tìm kiếm)_
   Người dùng hiện có thể sử dụng tính năng tìm kiếm bằng ChatGPT mà không cần đăng ký hay đăng nhập tài khoản như trước.
 - **Giải mã bệnh tật bằng AI** _(AI trong y tế)_
   Trí tuệ nhân tạo (AI) đang âm thầm viết lại tương lai y học, từ chẩn đoán di truyền đến điều trị cá nhân hóa, hứa hẹn mang đến hy vọng cho hàng triệu bệnh nhân.
@@ -191,7 +191,7 @@
 
 ## 2025Q2 (1070 bài)
 
-**Chủ đề nổi bật:** Thúc đẩy trí tuệ nhân tạo Việt Nam (13.4%); So sánh ChatGPT và Google (10.5%); AI và thị trường lao động (10.2%)
+**Chủ đề nổi bật:** Thúc đẩy trí tuệ nhân tạo Việt Nam (13.4%); Chatbot và công cụ tìm kiếm (10.5%); AI và thị trường lao động (10.2%)
 
 **Tóm tắt:** Quý này báo chí chủ yếu nói về việc ứng dụng trí tuệ nhân tạo (AI) trong lĩnh vực giáo dục, công cụ tìm kiếm và cập nhật tin tức, đồng thời đề cập đến những tác động, ảnh hưởng của AI đối với việc làm của phụ nữ và giới trẻ.
 
@@ -201,9 +201,9 @@
   FPT giới thiệu các giải pháp công nghệ và hoạt động đào tạo AI.
 - **Nâng cao năng lực dạy và học thông qua trí tuệ nhân tạo** _(Thúc đẩy trí tuệ nhân tạo Việt Nam)_
   Ngày 30/5, tại Hà Nội đã diễn ra Diễn đàn Quốc gia về Trí tuệ Nhân tạo trong Giáo dục – một sự kiện quan trọng nhằm thúc đẩy năng lực ứng dụng AI trong ngành Giáo dục.
-- **Mệt mỏi vì " Google trước " như truyền thống? Các công cụ tìm kiếm AI dưới đây sẽ giúp bạn bắt kịp tương lai** _(So sánh ChatGPT và Google)_
+- **Mệt mỏi vì " Google trước " như truyền thống? Các công cụ tìm kiếm AI dưới đây sẽ giúp bạn bắt kịp tương lai** _(Chatbot và công cụ tìm kiếm)_
   Xu hướng tìm kiếm của người dùng đang thay đổi nhanh chưa từng thấy, các công cụ tìm kiếm bằng AI dưới đây sẽ giúp bạn không bị bỏ lại phía sau.
-- **Giới trẻ dần cập nhật tin tức qua ChatGPT** _(So sánh ChatGPT và Google)_
+- **Giới trẻ dần cập nhật tin tức qua ChatGPT** _(Chatbot và công cụ tìm kiếm)_
   Người dùng Internet trẻ tuổi đang có xu hướng chuyển sang các chatbot AI tạo sinh như ChatGPT để theo dõi tin tức hàng ngày.
 - **AI " đe dọa " việc làm của phụ nữ** _(AI và thị trường lao động)_
   Những công việc thường do phụ nữ đảm nhiệm dễ bị ảnh hưởng bởi trí tuệ nhân tạo (AI) hơn so với những công việc của nam giới, đặc biệt là ở các nước có thu nhập cao.
@@ -212,7 +212,7 @@
 
 ## 2025Q3 (1007 bài)
 
-**Chủ đề nổi bật:** Thúc đẩy trí tuệ nhân tạo Việt Nam (12.4%); So sánh ChatGPT và Google (9.6%); AI và thị trường lao động (9.5%)
+**Chủ đề nổi bật:** Thúc đẩy trí tuệ nhân tạo Việt Nam (12.4%); Chatbot và công cụ tìm kiếm (9.6%); AI và thị trường lao động (9.5%)
 
 **Tóm tắt:** Quý này, các bài báo chủ yếu nói về giá trị của AI mã nguồn mở, sự kiện Ngày hội Trí tuệ nhân tạo Việt Nam (AI4VN 2025) và các thông tin liên quan đến ChatGPT. Bên cạnh đó, các bài viết còn đề cập đến mức độ phổ biến của chatbot này cùng tác động của AI đối với việc làm của kỹ sư và nhân sự cấp thấp.
 
@@ -222,9 +222,9 @@
   AI4VN 2025 mở màn với hội thảo " Giá trị của AI mã nguồn mở với Việt Nam ", quy tụ nhiều chuyên gia, doanh nghiệp công nghệ bàn giải pháp biến nguồn mở thành lợi thế chiến lược.
 - **Những điểm nhấn tại Ngày hội Trí tuệ nhân tạo Việt Nam 2025** _(Thúc đẩy trí tuệ nhân tạo Việt Nam)_
   Ngày hội Trí tuệ nhân tạo Việt Nam (AI4VN 2025) sẽ có sự tham gia của Meta, trong khi AI Awards 2025 lần đầu hội tụ các giải dành cho thiết bị, ứng dụng và kỹ sư.
-- **5 mẹo nhỏ giúp tối ưu hóa câu trả lời từ ChatGPT** _(So sánh ChatGPT và Google)_
+- **5 mẹo nhỏ giúp tối ưu hóa câu trả lời từ ChatGPT** _(Chatbot và công cụ tìm kiếm)_
   ChatGPT và các chatbot AI có khả năng đáp ứng yêu cầu của người dùng theo mức độ khác nhau tùy thuộc cách diễn đạt câu hỏi.
-- **Người dùng ChatGPT thực hiện 2,5 tỷ truy vấn mỗi ngày** _(So sánh ChatGPT và Google)_
+- **Người dùng ChatGPT thực hiện 2,5 tỷ truy vấn mỗi ngày** _(Chatbot và công cụ tìm kiếm)_
   ChatGPT hiện đạt hơn 2,5 tỷ truy vấn từ người dùng toàn cầu mỗi ngày, cho thấy mức độ phổ biến ngày càng tăng của chatbot.
 - **Kỹ sư phần mềm mất việc 4 lần trong 18 năm: ‘ AI không phải là thủ phạm ’** _(AI và thị trường lao động)_
   Hàng ngàn kỹ sư công nghệ bị mất việc, nhưng lỗi không hoàn toàn do AI.
@@ -254,7 +254,7 @@
 
 ## 2026Q1 (1200 bài)
 
-**Chủ đề nổi bật:** Thúc đẩy trí tuệ nhân tạo Việt Nam (9.3%); AI và thị trường lao động (9.1%); Robot hình người Trung Quốc (8.4%)
+**Chủ đề nổi bật:** Thúc đẩy trí tuệ nhân tạo Việt Nam (9.3%); AI và thị trường lao động (9.1%); Robot và tự động hóa (8.4%)
 
 **Tóm tắt:** Quý này các bài báo chủ yếu nói về tác động của trí tuệ nhân tạo đối với thị trường lao động và việc làm, các chương trình đào tạo nhân sự AI, định hướng phát triển công nghệ tại địa phương cùng các ứng dụng robot hình người mới.
 
@@ -268,9 +268,9 @@
   Hàn Quốc mất hơn 210.000 việc làm của người trẻ trong 3 năm do AI thay thế lao động, đẩy tỷ lệ việc làm nhóm 20 - 29 tuổi xuống mức thấp nhất 5 năm qua.
 - **Anthropic vừa tung báo cáo khiến nhiều người giật mình: AI chưa cướp việc của bạn, nhưng đang âm thầm khóa cửa người mới đi làm** _(AI và thị trường lao động)_
   Một nghiên cứu mới từ Anthropic cho thấy AI chưa gây làn sóng thất nghiệp lớn, nhưng đang khiến nhiều công ty tuyển ít người mới hơn. Cuộc chơi có thể đang thay đổi theo cách ít ai ngờ tới.
-- **Trung Quốc ra mắt robot hình người chạy siêu tốc** _(Robot hình người Trung Quốc)_
+- **Trung Quốc ra mắt robot hình người chạy siêu tốc** _(Robot và tự động hóa)_
   Robot này được phát triển bởi Đại học Chiết Giang phối hợp cùng các công ty khởi nghiệp robot Mirror Me và Kaierda có trụ sở tại Hàng Châu, Chiết Giang.
-- **BMW thử nghiệm robot hình người AEON tại nhà máy iFACTORY Leipzig để sản xuất xe điện** _(Robot hình người Trung Quốc)_
+- **BMW thử nghiệm robot hình người AEON tại nhà máy iFACTORY Leipzig để sản xuất xe điện** _(Robot và tự động hóa)_
   BMW đang thử nghiệm robot hình người AEON tại nhà máy iFACTORY ở Leipzig, Đức, nhằm tích hợp trí tuệ nhân tạo vào quy trình sản xuất xe điện.
 
 ## 2026Q2 (1480 bài)

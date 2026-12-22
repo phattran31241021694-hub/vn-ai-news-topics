@@ -1,8 +1,5 @@
-"""Ứng dụng demo. Người phụ trách: Trí.   Chạy: streamlit run app/streamlit_app.py   (sau python run_pipeline.py)
-
-App chỉ TẢI model, vector, bảng và hình đã lưu trong results/ và data/, không huấn luyện lại.
-Phần dự đoán bài mới dùng NMF trên TF-IDF (mô hình cuối, labeling.final_model = nmf).
-"""
+"""App demo: chỉ đọc kết quả đã lưu, không huấn luyện lại. Người phụ trách: Trí.
+Chạy: streamlit run app/streamlit_app.py"""
 import sys
 from pathlib import Path
 
@@ -100,7 +97,6 @@ with tab_explore:
     st.divider()
     show_img(FIGURES / "topic_share_by_quarter.png", "Tỷ trọng mọi chủ đề theo quý")
     show_img(FIGURES / "topic_share_by_source.png", "Tỷ trọng chủ đề theo nguồn báo")
-    show_img(FIGURES / "topic_by_category.png", "Đối chiếu chủ đề với chuyên mục của báo")
     c1, c2 = st.columns(2)
     with c1:
         show_img(FIGURES / "soft_label_tau.png", "Số nhãn mỗi bài theo ngưỡng τ")
@@ -109,16 +105,43 @@ with tab_explore:
 
 with tab_time:
     show_img(FIGURES / "timeline_overall.png")
-    st.caption("Mỗi quý: 3 chủ đề có tỷ trọng lớn nhất, 2 bài điểm cao nhất của mỗi chủ đề trong quý, và câu tóm "
-               "tắt Gemini viết chỉ từ tiêu đề + sapo của các bài đó.")
+    st.caption("Mỗi quý: 3 chủ đề lớn nhất, 2 bài tiêu biểu mỗi chủ đề, tóm tắt do Gemini viết.")
     md = (TABLES / "timeline.md").read_text(encoding="utf-8")
-    st.markdown(md.split("\n", 1)[1])   # bỏ dòng tiêu đề "# ..." trùng tên tab
+    st.markdown(md.split("\n", 1)[1])   # bỏ dòng tiêu đề
 
 with tab_eval:
     comp = pd.read_csv(TABLES / "comparison.csv")
-    keep = [c for c in comp.columns if c.endswith("_mean") or c in ("representation", "model")]
-    st.dataframe(comp[keep].rename(columns=lambda c: c.replace("_mean", "")), hide_index=True,
-                 width="stretch")
-    st.caption("C_v, NPMI so được giữa mọi mô hình; silhouette chỉ so giữa các mô hình "
-               "cùng biểu diễn. Trung bình qua 3 seed với K-means và LDA.")
-    show_img(FIGURES / "sweep_k.png", "Chọn số chủ đề k")
+    st.subheader("Chất lượng cụm và chủ đề")
+    keep = [c for c in comp.columns if c.endswith("_mean") and c not in ("nmi_mean", "ari_mean")
+            or c in ("representation", "model", "c_v_ctfidf", "c_npmi_ctfidf", "nmi_300", "ari_300", "ami_300")]
+    st.dataframe(comp[keep].rename(columns=lambda c: c.replace("_mean", "").replace("_300", "")), hide_index=True,
+                 width="stretch", height=35 * (len(comp) + 1) + 3)
+    st.caption("So mọi mô hình: xem c_v_ctfidf, c_npmi_ctfidf (cùng cách lấy từ khóa) và ami (khớp với 300 bài đã gán nhãn). "
+               "silhouette, compactness, separation chỉ so trong cùng biểu diễn.")
+
+    st.subheader("So sánh trên cùng biểu diễn SBERT")
+    st.dataframe(comp.loc[comp["representation"] == "sbert",
+                          ["model", "n_clusters_mean", "noise_ratio_mean", "largest_cluster_share_mean",
+                           "silhouette_cos_mean", "c_v_ctfidf", "c_npmi_ctfidf", "ami_300"]]
+                 .rename(columns=lambda c: c.replace("_mean", "").replace("_300", "")), hide_index=True, width="stretch")
+    st.caption("HDBSCAN và BERTopic bỏ 28% bài nhiễu khi chấm; Agglomerative dồn gần hết bài vào một cụm.")
+
+    st.subheader("Đối chiếu với 300 bài đã gán nhãn")
+    st.write("300 bài ngẫu nhiên, 15 nhãn nội dung, thành viên nhóm đã kiểm tra và chốt.")
+    show_img(FIGURES / "topic_by_label.png", "Mỗi hàng: % bài của một chủ đề NMF thuộc từng nhãn")
+    with st.expander("Xem 300 bài và nhãn"):
+        st.dataframe(pd.read_csv(DATA / "nhan_300_bai.csv")[["stt", "tieu_de", "nhan", "bao", "url"]],
+                     hide_index=True, width="stretch")
+
+    st.subheader("Thời gian chạy (tham khảo)")
+    runs = pd.read_csv(TABLES / "run_time.csv")
+    prep = runs[runs["step"] == "vectorize"].set_index("representation")["seconds"]
+    seconds = (runs[runs["step"] == "model"].groupby(["representation", "model"])["seconds"].median()
+               .rename("Giây").reset_index())
+    seconds["Mô hình"] = seconds["representation"] + " · " + seconds["model"]
+    st.bar_chart(seconds, x="Mô hình", y="Giây", horizontal=True, sort="Giây")
+    st.caption(f"Trung vị 3 lần chạy, máy 4 nhân. Chưa gồm tạo vector: TF-IDF {prep['tfidf']:.0f} giây, "
+               f"Doc2Vec {prep['doc2vec']:.0f} giây; SBERT chạy trên Colab nên không đo.")
+
+    st.subheader("Chọn số chủ đề k")
+    show_img(FIGURES / "sweep_k.png")

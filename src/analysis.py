@@ -1,4 +1,4 @@
-"""Chủ đề theo thời gian, theo nguồn báo, đối chiếu chuyên mục. Người phụ trách: Quân.
+"""Chủ đề theo thời gian, theo nguồn báo, đối chiếu 300 bài đã gán nhãn. Người phụ trách: Quân.
 
     python -m src.analysis        # chạy sau python -m src.labeling
 
@@ -9,8 +9,8 @@ Tỷ trọng chủ đề tính bằng TỔNG ĐIỂM THÀNH VIÊN (nhãn mờ), 
   results/tables/topic_share_by_quarter.csv   hàng = quý, cột = chủ đề theo thứ tự 0..K-1 (app đọc)
   results/tables/topic_trend.csv              tỷ trọng năm đầu, năm cuối, thay đổi (điểm phần trăm)
   results/tables/topic_share_by_source.csv, source_chi2.csv    chủ đề có phụ thuộc nguồn báo không
-  results/tables/topic_by_category.csv        chủ đề x chuyên mục của báo (đã gộp), kèm NMI/ARI khi in
-  results/figures/topic_share_by_quarter.png, topic_share_by_source.png, topic_by_category.png
+  results/tables/topic_by_label.csv           chủ đề x nhãn nội dung của 300 bài (số bài), xem src/reference_labels.py
+  results/figures/topic_share_by_quarter.png, topic_share_by_source.png, topic_by_label.png
 """
 import numpy as np
 import pandas as pd
@@ -52,10 +52,9 @@ def run(cfg: dict) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from src.categories import reference_labels
-    from src.evaluate import external
     from src.features import load_articles
     from src.labeling import load_membership, topic_names
+    from src.reference_labels import load_reference, reference_scores
 
     df = load_articles()
     M = load_membership(cfg["labeling"]["final_model"], len(df))
@@ -99,16 +98,18 @@ def run(cfg: dict) -> None:
             f"Cramér's V = {chi['cramers_v']}); tên chủ đề xem topics.csv")
     print(f"\nTheo nguồn: chi2 = {chi['chi2']}, p = {chi['p_value']:.2g}, Cramér's V = {chi['cramers_v']}")
 
-    # Đối chiếu chuyên mục của báo (chỉ bài có chuyên mục: VTV, VnExpress)
-    ref = reference_labels(df, cfg)
-    has = ref.notna().values
-    ext = external(primary, ref.values)
-    by_cat = pd.crosstab(pd.Series(primary[has], name="topic"), ref[has].values, normalize="index")
-    by_cat.index = [labels[t] for t in by_cat.index]
-    by_cat.to_csv(TABLES / "topic_by_category.csv", encoding="utf-8-sig")
-    heatmap(by_cat, FIGURES / "topic_by_category.png", "% bài của chủ đề",
-            f"Chủ đề x chuyên mục báo ({has.sum()} bài, NMI = {ext['nmi']:.3f}, ARI = {ext['ari']:.3f})")
-    print(f"Đối chiếu chuyên mục ({has.sum()} bài): NMI = {ext['nmi']:.3f}, ARI = {ext['ari']:.3f}")
+    # Đối chiếu với 300 bài đã gán nhãn chủ đề
+    ref, rows = load_reference(df["url"])
+    s = reference_scores(ref["nhan"], primary[rows])
+    by_label = pd.crosstab(pd.Series(primary[rows], name="topic"), ref["nhan"].values).rename_axis(columns=None)
+    by_label = by_label[by_label.idxmax().sort_values(kind="stable").index]   # nhãn cùng chủ đề chính đứng cạnh nhau
+    n_docs = by_label.sum(axis=1)
+    by_label.index = [f"{labels[t]} ({n} bài)" for t, n in n_docs.items()]
+    by_label.to_csv(TABLES / "topic_by_label.csv", encoding="utf-8-sig")   # số bài
+    title = f"NMI = {s['nmi_300']:.3f}, ARI = {s['ari_300']:.3f}, AMI = {s['ami_300']:.3f}"
+    heatmap(by_label.div(by_label.sum(axis=1), axis=0), FIGURES / "topic_by_label.png", "% bài của chủ đề",
+            f"Chủ đề x nhãn nội dung ({len(ref)} bài đã gán nhãn, {title})")
+    print(f"Đối chiếu {len(ref)} bài đã gán nhãn: {title}")
 
 
 if __name__ == "__main__":
