@@ -105,7 +105,7 @@ with tab_explore:
 
 with tab_time:
     show_img(FIGURES / "timeline_overall.png")
-    st.caption("Mỗi quý: 3 chủ đề lớn nhất, 2 bài tiêu biểu mỗi chủ đề, tóm tắt do Gemini viết.")
+    st.caption("Mỗi quý: 3 chủ đề lớn nhất, 2 bài tiêu biểu mỗi chủ đề và câu tóm tắt.")
     md = (TABLES / "timeline.md").read_text(encoding="utf-8")
     st.markdown(md.split("\n", 1)[1])   # bỏ dòng tiêu đề
 

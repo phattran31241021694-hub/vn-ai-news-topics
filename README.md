@@ -5,6 +5,22 @@ cào bằng `src/crawl.py`, lưu ở `data/articles_raw.csv.gz` (bản nén).
 Đồ án so sánh 3 cách biểu diễn văn bản (TF-IDF, Doc2Vec, SBERT) với các mô hình phân cụm
 và mô hình chủ đề, đặt tên chủ đề cho từng cụm, gán nhãn mờ, phân tích theo thời gian và theo báo, rồi làm một app demo.
 
+## Mở app
+
+Repo có sẵn kết quả và model, nên **không cần chạy lại từ đầu**. Cần Python 3.11 trở lên.
+
+```
+git clone https://github.com/phattran31241021694-hub/vn-ai-news-topics.git
+cd vn-ai-news-topics
+python -m venv .venv
+.venv\Scripts\activate            # Windows; macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+App mở ở http://localhost:8501, bấm Ctrl+C trong terminal để tắt. Không dùng git thì chọn **Code → Download ZIP**,
+giải nén, mở terminal trong thư mục đó rồi chạy từ dòng `python -m venv .venv`.
+
 ## Thư mục
 
 ```
@@ -27,10 +43,12 @@ configs/         config.yaml: mọi tham số; category_mapping.csv: gộp chuy�
 
 Mỗi người chỉ sửa file của mình. Như vậy không ai ghi đè lên bài của người khác.
 
-## Cách chạy
+## Chạy lại từ đầu (không bắt buộc)
+
+Chạy lại sẽ ghi đè kết quả có sẵn trong `results/`.
 
 Cài một lần: `pip install -r requirements.txt`. Muốn có tên chủ đề bằng Gemini thì tạo file `.env` từ `.env.example`
-rồi điền `GEMINI_API_KEY`.
+rồi điền `GEMINI_API_KEY`; không có key thì `run_pipeline.py` tự chạy như `--khong-gemini`.
 
 Repo có sẵn `data/articles_raw.csv.gz`, `data/articles_clean.csv.gz`, `data/X_tfidf.npz`, `data/X_doc2vec.npy`.
 **Không up file `.env`** (chứa API key Gemini) lên GitHub.

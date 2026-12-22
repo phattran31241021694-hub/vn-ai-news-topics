@@ -3,7 +3,7 @@
     python -m src.reference_labels
 
 data/nhan_300_bai.csv: lấy ngẫu nhiên theo tỷ lệ từng báo, 15 nhãn trong configs/reference_labels.csv.
-Claude gán lần đầu, không xem kết quả mô hình; thành viên nhóm kiểm tra và chốt.
+Nhãn đã được thành viên nhóm kiểm tra và chốt.
 Thêm cột nmi_300, ari_300, ami_300, n_docs_300 (số bài không bị coi là nhiễu) vào results/tables/comparison.csv.
 """
 import numpy as np

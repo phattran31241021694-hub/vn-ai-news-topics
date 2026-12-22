@@ -2,6 +2,7 @@
 
     python run_pipeline.py                 # chạy mọi bước rồi mở app
     python run_pipeline.py --khong-gemini  # tên chủ đề tạm = 3 từ khóa đầu, không tóm tắt theo quý
+                                           # (tự dùng khi .env không có GEMINI_API_KEY)
 
 Trước khi chạy cần có data/articles_raw.csv.gz và data/X_sbert.npy (tính một lần trên Colab, xem README).
 Cào dữ liệu chạy riêng: python -m src.crawl
@@ -24,6 +25,8 @@ import sys
 import time
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 ROOT = Path(__file__).resolve().parent
 ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}   # in được tiếng Việt cả khi ghi log ra file trên Windows
 
@@ -41,6 +44,10 @@ def main() -> None:
     p.add_argument("--khong-gemini", action="store_true", help="không gọi Gemini")
     gemini = ["--no-gemini"] if p.parse_args().khong_gemini else []
     sys.stdout.reconfigure(encoding="utf-8")
+    load_dotenv(ROOT / ".env")
+    if not gemini and not os.getenv("GEMINI_API_KEY"):
+        print("Không thấy GEMINI_API_KEY trong .env: tự chuyển sang --khong-gemini")
+        gemini = ["--no-gemini"]
     t0 = time.time()
     step("1. Tiền xử lý", "preprocess")
     step("2. Thống kê mô tả (EDA)", "eda")
