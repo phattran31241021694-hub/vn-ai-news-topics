@@ -36,7 +36,7 @@ configs/         config.yaml: mọi tham số; category_mapping.csv: gộp chuy�
 
 | Người | Phần | File phụ trách |
 | --- | --- | --- |
-| My | Dữ liệu, tiền xử lý, biểu diễn | `src/crawl.py`, `src/preprocess.py`, `src/eda.py`, `src/features.py` (TF-IDF, Doc2Vec) |
+| My | Dữ liệu, tiền xử lý, biểu diễn | `src/crawl.py`, `src/preprocess.py`, `src/eda.py`, `src/features.py` (TF-IDF, Doc2Vec), `src/l2_effect.py` |
 | Phát | Phân cụm, đánh giá | `src/clustering.py` (K-means, Agglomerative), `src/topic_models.py` (LDA, LSI, HDP, NMF), `src/evaluate.py`, `src/categories.py`, `src/experiments.py`, `src/select_k.py`, `src/compare_models.py` |
 | Trí | Học sâu và ứng dụng | `build_sbert` (`src/features.py`), `run_hdbscan` (`src/clustering.py`), `run_bertopic` (`src/topic_models.py`), `app/streamlit_app.py` |
 | Quân | Chủ đề và phân tích | `src/labeling.py`, `src/soft_labels.py`, `src/analysis.py`, `src/timeline.py` |
@@ -69,6 +69,7 @@ python run_pipeline.py --khong-gemini   # tên chủ đề tạm = 3 từ khóa 
 | 1. Tiền xử lý | `src/preprocess.py` | `data/articles_clean.csv.gz`, `results/tables/preprocess_steps.csv` |
 | 2. Thống kê mô tả | `src/eda.py` | `results/tables/eda_*.csv`, `results/figures/eda_*.png` |
 | 3. Vector hóa | `src/features.py` | `data/X_tfidf.npz`, `data/X_doc2vec.npy` |
+| Kiểm tra chuẩn hóa L2 (chạy riêng): `python -m src.l2_effect` | `src/l2_effect.py` | `l2_effect.csv` |
 | 4. SBERT: chạy **một lần** trên Colab `python -m src.features --sbert` sau khi có `articles_clean.csv.gz`, chép `X_sbert.npy` vào `data/` | `src/features.py --sbert` | `data/X_sbert.npy` |
 | 5. Chọn số cụm k (tự động) và tham số HDBSCAN (trên SBERT) | `src/select_k.py` | `sweep_k.csv`, `k_best.json`, `hdbscan_params.csv`, `sweep_k.png` |
 | 6. So sánh và đánh giá mô hình (HDBSCAN và BERTopic chạy trên cả 3 biểu diễn) | `src/compare_models.py` | `comparison.csv`, `comparison_all_runs.csv`, mô hình trong `results/models/` |
