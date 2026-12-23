@@ -50,10 +50,10 @@ Chạy lại sẽ ghi đè kết quả có sẵn trong `results/`.
 Cài một lần: `pip install -r requirements.txt`. Muốn có tên chủ đề bằng Gemini thì tạo file `.env` từ `.env.example`
 rồi điền `GEMINI_API_KEY`; không có key thì `run_pipeline.py` tự chạy như `--khong-gemini`.
 
-Repo có sẵn `data/articles_raw.csv.gz`, `data/articles_clean.csv.gz`, `data/X_tfidf.npz`, `data/X_doc2vec.npy`.
+Repo có sẵn `data/articles_raw.csv.gz`, `data/articles_clean.csv.gz`, `data/X_tfidf.npz`, `data/X_doc2vec.npy`, `data/X_sbert.npy`.
 **Không up file `.env`** (chứa API key Gemini) lên GitHub.
 
-**SBERT (một lần, trên Google Colab có GPU):** tải lên Colab cả repo (không kèm `.env`) cùng
+**SBERT:** repo đã có sẵn `data/X_sbert.npy`. Chỉ tính lại khi `articles_clean.csv.gz` thay đổi, trên Google Colab có GPU: tải lên Colab cả repo (không kèm `.env`) cùng
 `data/articles_clean.csv.gz`, chạy `python -m src.features --sbert`, rồi tải `data/X_sbert.npy` về chép vào `data/`.
 
 **Chạy cả đồ án bằng một lệnh**, từ thư mục gốc của repo (cần có `data/X_sbert.npy`):

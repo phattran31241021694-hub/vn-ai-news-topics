@@ -6,6 +6,7 @@ venv/
 data/X_*
 !data/X_tfidf.npz
 !data/X_doc2vec.npy
+!data/X_sbert.npy
 results/models/*
 !results/models/tfidf_vectorizer.joblib
 !results/models/nmf.joblib
